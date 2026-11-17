@@ -1,0 +1,77 @@
+{
+  "provider": "serpapi",
+  "key": [
+    "flights",
+    "/m/test-bengaluru",
+    "/m/test-navi-mumbai",
+    "@D+1@"
+  ],
+  "value": [
+    {
+      "flights": [
+        {
+          "departure_airport": {
+            "name": "Bengaluru Test Airport",
+            "id": "TAD",
+            "time": "@D+1@ 06:30"
+          },
+          "arrival_airport": {
+            "name": "Navi Mumbai Test Airport",
+            "id": "TAN",
+            "time": "@D+1@ 08:24"
+          },
+          "duration": 114,
+          "airline": "Test Air",
+          "flight_number": "TA ADAN0",
+          "travel_class": "Economy"
+        }
+      ],
+      "total_duration": 114,
+      "price": 6327
+    },
+    {
+      "flights": [
+        {
+          "departure_airport": {
+            "name": "Bengaluru Test Airport",
+            "id": "TAD",
+            "time": "@D+1@ 13:00"
+          },
+          "arrival_airport": {
+            "name": "Navi Mumbai Test Airport",
+            "id": "TAN",
+            "time": "@D+1@ 14:54"
+          },
+          "duration": 114,
+          "airline": "Test Air",
+          "flight_number": "TA ADAN1",
+          "travel_class": "Economy"
+        }
+      ],
+      "total_duration": 114,
+      "price": 6777
+    },
+    {
+      "flights": [
+        {
+          "departure_airport": {
+            "name": "Bengaluru Test Airport",
+            "id": "TAD",
+            "time": "@D+1@ 19:30"
+          },
+          "arrival_airport": {
+            "name": "Navi Mumbai Test Airport",
+            "id": "TAN",
+            "time": "@D+1@ 21:24"
+          },
+          "duration": 114,
+          "airline": "Test Air",
+          "flight_number": "TA ADAN2",
+          "travel_class": "Economy"
+        }
+      ],
+      "total_duration": 114,
+      "price": 7227
+    }
+  ]
+}

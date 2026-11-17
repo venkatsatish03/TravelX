@@ -1,0 +1,77 @@
+{
+  "provider": "serpapi",
+  "key": [
+    "flights",
+    "/m/test-hyderabad",
+    "/m/test-chennai",
+    "@D+1@"
+  ],
+  "value": [
+    {
+      "flights": [
+        {
+          "departure_airport": {
+            "name": "Hyderabad Test Airport",
+            "id": "TAA",
+            "time": "@D+1@ 06:30"
+          },
+          "arrival_airport": {
+            "name": "Chennai Test Airport",
+            "id": "TAB",
+            "time": "@D+1@ 07:58"
+          },
+          "duration": 88,
+          "airline": "Test Air",
+          "flight_number": "TA AAAB0",
+          "travel_class": "Economy"
+        }
+      ],
+      "total_duration": 88,
+      "price": 5064
+    },
+    {
+      "flights": [
+        {
+          "departure_airport": {
+            "name": "Hyderabad Test Airport",
+            "id": "TAA",
+            "time": "@D+1@ 13:00"
+          },
+          "arrival_airport": {
+            "name": "Chennai Test Airport",
+            "id": "TAB",
+            "time": "@D+1@ 14:28"
+          },
+          "duration": 88,
+          "airline": "Test Air",
+          "flight_number": "TA AAAB1",
+          "travel_class": "Economy"
+        }
+      ],
+      "total_duration": 88,
+      "price": 5514
+    },
+    {
+      "flights": [
+        {
+          "departure_airport": {
+            "name": "Hyderabad Test Airport",
+            "id": "TAA",
+            "time": "@D+1@ 19:30"
+          },
+          "arrival_airport": {
+            "name": "Chennai Test Airport",
+            "id": "TAB",
+            "time": "@D+1@ 20:58"
+          },
+          "duration": 88,
+          "airline": "Test Air",
+          "flight_number": "TA AAAB2",
+          "travel_class": "Economy"
+        }
+      ],
+      "total_duration": 88,
+      "price": 5964
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "provider": "osm-nominatim",
+  "key": [
+    "place",
+    "araku valley"
+  ],
+  "value": {
+    "place": {
+      "name": "Araku Valley",
+      "formatted": "Araku Valley, Andhra Pradesh, India",
+      "lat": 18.32,
+      "lng": 82.88,
+      "city": "Araku Valley",
+      "district": "Araku Valley District",
+      "state": "Andhra Pradesh",
+      "placeId": "osm:relation46624"
+    },
+    "region": false
+  }
+}

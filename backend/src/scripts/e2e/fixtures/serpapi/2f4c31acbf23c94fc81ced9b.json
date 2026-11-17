@@ -1,0 +1,67 @@
+{
+  "provider": "serpapi",
+  "key": [
+    "hotels",
+    "hotels in Navi Mumbai",
+    "@D+1@",
+    "@D+2@",
+    2
+  ],
+  "value": [
+    {
+      "type": "hotel",
+      "name": "Test Hotel 1 Navi Mumbai",
+      "property_token": "tok-Navi Mumbai-0",
+      "overall_rating": 3.6,
+      "reviews": 500,
+      "rate_per_night": {
+        "extracted_lowest": 1500
+      },
+      "price": 1500
+    },
+    {
+      "type": "hotel",
+      "name": "Test Hotel 2 Navi Mumbai",
+      "property_token": "tok-Navi Mumbai-1",
+      "overall_rating": 4,
+      "reviews": 600,
+      "rate_per_night": {
+        "extracted_lowest": 2800
+      },
+      "price": 2800
+    },
+    {
+      "type": "hotel",
+      "name": "Test Hotel 3 Navi Mumbai",
+      "property_token": "tok-Navi Mumbai-2",
+      "overall_rating": 4.1,
+      "reviews": 700,
+      "rate_per_night": {
+        "extracted_lowest": 4200
+      },
+      "price": 4200
+    },
+    {
+      "type": "hotel",
+      "name": "Test Hotel 4 Navi Mumbai",
+      "property_token": "tok-Navi Mumbai-3",
+      "overall_rating": 4.4,
+      "reviews": 800,
+      "rate_per_night": {
+        "extracted_lowest": 6000
+      },
+      "price": 6000
+    },
+    {
+      "type": "hotel",
+      "name": "Test Hotel 5 Navi Mumbai",
+      "property_token": "tok-Navi Mumbai-4",
+      "overall_rating": 4.6,
+      "reviews": 900,
+      "rate_per_night": {
+        "extracted_lowest": 9000
+      },
+      "price": 9000
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+[
+  {
+    "placeId": "plc_us_consulate_chennai",
+    "destinationId": "dst_chennai_in",
+    "name": "US Consulate General Chennai",
+    "category": "ACTIVITY",
+    "coordinates": [80.2522, 13.0569],
+    "address": "220 Anna Salai, Chennai, Tamil Nadu 600006",
+    "openingHours": {
+      "daysOpen": [1, 2, 3, 4, 5],
+      "openTime": "08:00",
+      "closeTime": "16:30"
+    },
+    "dietaryCompatibility": [],
+    "accessibilityFeatures": ["WHEELCHAIR_ACCESSIBLE", "RAMP_ACCESS"],
+    "priceBand": "FREE",
+    "verifiedBy": "GOVERNMENT_TOURISM",
+    "evidenceRationale": "Official diplomatic mission requiring scheduled biometric and interview appointment.",
+    "cuisineTypes": [],
+    "craftTypes": [],
+    "tags": ["DIPLOMATIC", "VISA_CENTER", "HIGH_SECURITY"]
+  },
+  {
+    "placeId": "plc_saravana_bhavan_anna_salai",
+    "destinationId": "dst_chennai_in",
+    "name": "Hotel Saravana Bhavan (Anna Salai)",
+    "category": "FOOD",
+    "coordinates": [80.2541, 13.0585],
+    "address": "Opposite US Consulate, Anna Salai, Chennai, Tamil Nadu 600006",
+    "openingHours": {
+      "daysOpen": [0, 1, 2, 3, 4, 5, 6],
+      "openTime": "06:30",
+      "closeTime": "22:30"
+    },
+    "dietaryCompatibility": ["VEGETARIAN", "VEGAN", "JAIN_FRIENDLY"],
+    "accessibilityFeatures": ["WHEELCHAIR_ACCESSIBLE"],
+    "priceBand": "LOW",
+    "verifiedBy": "CURATED_PARTNER",
+    "evidenceRationale": "Renowned pure vegetarian South Indian restaurant directly convenient to the consulate area.",
+    "cuisineTypes": ["SOUTH_INDIAN", "VEGETARIAN", "BREAKFAST"],
+    "craftTypes": [],
+    "tags": ["PURE_VEG", "QUICK_BITE", "ICONIC"]
+  },
+  {
+    "placeId": "plc_chennai_hotel_radisson",
+    "destinationId": "dst_chennai_in",
+    "name": "Radisson Blu Hotel Chennai City Centre",
+    "category": "ACTIVITY",
+    "coordinates": [80.2505, 13.0604],
+    "address": "Commander-in-Chief Road, Egmore, Chennai, Tamil Nadu 600105",
+    "openingHours": {
+      "daysOpen": [0, 1, 2, 3, 4, 5, 6],
+      "openTime": "00:00",
+      "closeTime": "23:59"
+    },
+    "dietaryCompatibility": ["VEGETARIAN", "HALAL", "GLUTEN_FREE"],
+    "accessibilityFeatures": ["WHEELCHAIR_ACCESSIBLE", "ELEVATOR_ACCESS"],
+    "priceBand": "HIGH",
+    "verifiedBy": "CURATED_PARTNER",
+    "evidenceRationale": "Business hotel located within 1.5 km of US Consulate with reliable power and quiet rest facilities.",
+    "cuisineTypes": [],
+    "craftTypes": [],
+    "tags": ["HOTEL", "BUSINESS", "PRE_INTERVIEW_REST"]
+  },
+  {
+    "placeId": "plc_goa_fisherman_wharf",
+    "destinationId": "dst_goa_in",
+    "name": "The Fisherman's Wharf",
+    "category": "FOOD",
+    "coordinates": [73.9324, 15.1652],
+    "address": "At The Riverside, Mobor, Cavelossim, Goa 403731",
+    "openingHours": {
+      "daysOpen": [0, 1, 2, 3, 4, 5, 6],
+      "openTime": "12:00",
+      "closeTime": "23:00"
+    },
+    "dietaryCompatibility": ["HALAL", "GLUTEN_FREE"],
+    "accessibilityFeatures": ["WHEELCHAIR_ACCESSIBLE", "RAMP_ACCESS"],
+    "priceBand": "MEDIUM",
+    "verifiedBy": "CURATED_PARTNER",
+    "evidenceRationale": "Riverside dining popular with families, fully wheelchair ramp accessible.",
+    "cuisineTypes": ["SEAFOOD", "GOAN"],
+    "craftTypes": [],
+    "tags": ["SEAFOOD", "RIVERSIDE", "SCENIC"]
+  },
+  {
+    "placeId": "plc_varanasi_dashashwamedh_ghat",
+    "destinationId": "dst_varanasi_in",
+    "name": "Dashashwamedh Ghat",
+    "category": "CULTURE",
+    "coordinates": [83.0107, 25.3076],
+    "address": "Dashashwamedh Ghat Rd, Ghats of Varanasi, Varanasi 221001",
+    "openingHours": {
+      "daysOpen": [0, 1, 2, 3, 4, 5, 6],
+      "openTime": "05:00",
+      "closeTime": "21:00"
+    },
+    "dietaryCompatibility": [],
+    "accessibilityFeatures": [],
+    "priceBand": "FREE",
+    "verifiedBy": "GOVERNMENT_TOURISM",
+    "evidenceRationale": "Main cultural ghat famous for the evening Ganga Aarti.",
+    "cuisineTypes": [],
+    "craftTypes": [],
+    "tags": ["AARTI", "GHAT", "SPIRITUAL"]
+  }
+]

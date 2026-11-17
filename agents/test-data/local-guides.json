@@ -1,0 +1,58 @@
+[
+  {
+    "guideId": "lg_chennai_01",
+    "destinationId": "dst_chennai_in",
+    "countryCode": "IN",
+    "etiquetteAndRules": [
+      {
+        "topic": "Consulate Security and Electronic Devices",
+        "ruleType": "MANDATORY_REGULATION",
+        "guidanceText": "Mobile phones, smartwatches, bags, and electronic items are strictly prohibited inside the US Consulate General. Use verified locker facilities nearby.",
+        "officialPenaltyIfApplicable": "Denied entry to interview appointment without refund",
+        "sourceCitation": "US Consulate General Chennai Official Traveler Notice 2026",
+        "lastVerifiedAt": "2026-11-01T00:00:00Z"
+      },
+      {
+        "topic": "Temple Dress Code",
+        "ruleType": "CUSTOMARY_NORM",
+        "guidanceText": "Traditional formal attire (dhoti/kurta for men, saree/salwar for women) required in historic temples like Kapaleeshwarar. Footwear must be deposited outside.",
+        "sourceCitation": "Tamil Nadu Tourism Etiquette Guidelines",
+        "lastVerifiedAt": "2026-10-15T00:00:00Z"
+      }
+    ],
+    "tippingNorms": {
+      "restaurants": "5-10% customary if service charge is not included in bill",
+      "taxisAndRides": "Round up fare to nearest 10 or 20 INR; tipping not mandatory for app cabs",
+      "hotelStaff": "₹50-100 per bag for bell staff; ₹100-200 per day for housekeeping"
+    },
+    "transitGuidance": {
+      "passOptions": [
+        {
+          "passName": "CMRL Tourist Smart Card",
+          "transportModesCovered": ["METRO"],
+          "validityDuration": "1 Day",
+          "fareAmount": 100,
+          "currency": "INR",
+          "whereToBuy": "Any Chennai Metro Rail Station Customer Service Counter",
+          "validationRequirement": "Tap at entry and exit AFC gates"
+        }
+      ],
+      "generalAdvice": "Chennai Metro is the most reliable transit mode connecting Airport to Anna Salai, avoiding GST Road traffic."
+    },
+    "scenarioPhrases": [
+      {
+        "scenario": "Asking for Metro Station",
+        "phraseOriginal": "மெட்ரோ நிலையம் எங்கே இருக்கிறது?",
+        "phoneticTransliteration": "Metro nilaiyam engay irukirathu?",
+        "englishMeaning": "Where is the metro station?"
+      },
+      {
+        "scenario": "Vegetarian Food Request",
+        "phraseOriginal": "இது சுத்த சைவம் தானா?",
+        "phoneticTransliteration": "Ithu sutha saivam thaana?",
+        "englishMeaning": "Is this pure vegetarian?"
+      }
+    ]
+  }
+]
+

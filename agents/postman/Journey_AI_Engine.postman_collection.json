@@ -1,0 +1,342 @@
+{
+  "info": {
+    "name": "Tavira — Intelligent Travel Companion & Planner REST API Collection",
+    "description": "Production Postman verification suite for Tavira — Intelligent Travel Companion & Planner 13-Agent Architecture, SerpApi Flight Search, Intelligent Multimodal Layover, and Claude Tools Companion.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "1.0.0"
+  },
+  "item": [
+    {
+      "name": "1. Health Checks",
+      "item": [
+        {
+          "name": "Health Status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["health"]
+            }
+          }
+        },
+        {
+          "name": "Provider Health Matrix",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health/providers",
+              "host": ["{{baseUrl}}"],
+              "path": ["health", "providers"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Flight Search (SerpApi Google Flights)",
+      "item": [
+        {
+          "name": "Search Flights (HYD -> DEL)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"origin\": \"HYD\",\n  \"destination\": \"DEL\",\n  \"departureDate\": \"2026-12-15\",\n  \"tripType\": \"ONE_WAY\",\n  \"adults\": 1,\n  \"children\": 0,\n  \"infants\": 0,\n  \"cabinClass\": \"ECONOMY\",\n  \"currency\": \"INR\",\n  \"nonStop\": false\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/flights/search",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "flights", "search"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Layover Detection",
+      "item": [
+        {
+          "name": "Detect Journey Connections & Buffers",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"journeySegments\": [\n    {\n      \"id\": \"seg-1\",\n      \"mode\": \"flight\",\n      \"carrier\": \"IndiGo\",\n      \"identifier\": \"6E-512\",\n      \"origin\": \"HYD\",\n      \"destination\": \"DEL\",\n      \"departureTime\": \"2026-12-15T06:00:00.000Z\",\n      \"arrivalTime\": \"2026-12-15T08:15:00.000Z\"\n    },\n    {\n      \"id\": \"seg-2\",\n      \"mode\": \"flight\",\n      \"carrier\": \"Air India\",\n      \"identifier\": \"AI-101\",\n      \"origin\": \"DEL\",\n      \"destination\": \"JFK\",\n      \"departureTime\": \"2026-12-15T13:30:00.000Z\",\n      \"arrivalTime\": \"2026-12-15T19:00:00.000Z\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/layover/detect",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "layover", "detect"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Layover Planning",
+      "item": [
+        {
+          "name": "Generate Full Layover Experience",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"incomingSegment\": {\n    \"id\": \"seg-1\",\n    \"mode\": \"flight\",\n    \"carrier\": \"IndiGo\",\n    \"identifier\": \"6E-512\",\n    \"origin\": \"HYD\",\n    \"destination\": \"DEL\",\n    \"departureTime\": \"2026-12-15T06:00:00.000Z\",\n    \"arrivalTime\": \"2026-12-15T08:15:00.000Z\"\n  },\n  \"outgoingSegment\": {\n    \"id\": \"seg-2\",\n    \"mode\": \"flight\",\n    \"carrier\": \"Air India\",\n    \"identifier\": \"AI-101\",\n    \"origin\": \"DEL\",\n    \"destination\": \"JFK\",\n    \"departureTime\": \"2026-12-15T14:30:00.000Z\",\n    \"arrivalTime\": \"2026-12-15T20:00:00.000Z\"\n  },\n  \"preferences\": {\n    \"dietaryRestrictions\": [\"vegetarian\"],\n    \"interests\": [\"culture\", \"coffee\"],\n    \"pace\": \"RELAXED\"\n  },\n  \"currency\": \"INR\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/layover/plan",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "layover", "plan"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Agent Orchestration",
+      "item": [
+        {
+          "name": "List All 13 Agents",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/agents",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "agents"]
+            }
+          }
+        },
+        {
+          "name": "Execute LangGraph Workflow",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"query\": \"What safety tips and local customs should I know before visiting Tokyo?\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/agents/execute",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "agents", "execute"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Trip Planning",
+      "item": [
+        {
+          "name": "Synthesize Multi-Proposal Itinerary (/run)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"requestId\": \"req_hyd_chennai_001\",\n  \"agent\": \"trip_planner_agent\",\n  \"userId\": \"{{userId}}\",\n  \"message\": \"Trip: Nizampet, Hyderabad to Chennai for visa interview at 10 AM on 2026-11-19 for 1 traveller\",\n  \"context\": {\n    \"toolBaseUrl\": \"{{claudeToolUrl}}\",\n    \"from\": \"Nizampet, Hyderabad\",\n    \"to\": \"Chennai\",\n    \"startDate\": \"2026-11-19\",\n    \"travellers\": 1,\n    \"budgetCap\": 15000,\n    \"currency\": \"INR\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/run",
+              "host": ["{{baseUrl}}"],
+              "path": ["run"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Local Discovery",
+      "item": [
+        {
+          "name": "Discover Local Hidden Gems & Dining",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"query\": \"Find authentic vegetarian ramen in Kyoto Japan\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/agents/execute",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "agents", "execute"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. Hotel Search (Claude Tools Companion)",
+      "item": [
+        {
+          "name": "Search Stays Near Venue",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tripId\": \"chennai\",\n  \"near\": \"U.S. Consulate General Chennai\"\n}"
+            },
+            "url": {
+              "raw": "{{claudeToolUrl}}/internal/tools/search_stays",
+              "host": ["{{claudeToolUrl}}"],
+              "path": ["internal", "tools", "search_stays"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "9. Translation",
+      "item": [
+        {
+          "name": "Translate Phrase with Keigo/Etiquette",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"Could you please tell me which train goes to Narita Airport?\",\n  \"targetLanguage\": \"JA\",\n  \"sourceLanguage\": \"EN\",\n  \"formality\": \"polite\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/translator/translate",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "translator", "translate"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "10. Voice Agent",
+      "item": [
+        {
+          "name": "Execute Voice Turn",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"transcript\": \"What is the local currency and tipping etiquette in Japan?\",\n  \"sessionId\": \"voice_sess_test_101\",\n  \"userId\": \"{{userId}}\",\n  \"detectedLanguage\": \"en-US\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/voice/turn",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "voice", "turn"]
+            }
+          }
+        },
+        {
+          "name": "Synthesize Spoken Text to Audio",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"Welcome to Journey AI Engine. All 13 agents are operational.\",\n  \"language\": \"en-US\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/voice/synthesize",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "voice", "synthesize"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "11. Personalization & Traveler DNA",
+      "item": [
+        {
+          "name": "Upsert Traveler DNA Profile",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"preferences\": {\n    \"dietary\": [\"vegetarian\"],\n    \"lodging\": \"boutique\",\n    \"activityPace\": \"BALANCED\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/personalization/profile",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "personalization", "profile"]
+            }
+          }
+        },
+        {
+          "name": "Personalized Ranking Recommendation",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"items\": [\n    { \"id\": \"hotel_1\", \"name\": \"Modern Budget Pod\", \"type\": \"hostel\" },\n    { \"id\": \"hotel_2\", \"name\": \"Traditional Machiya Boutique\", \"type\": \"boutique\" }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/personalization/recommend",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "personalization", "recommend"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "12. Travel Disruption",
+      "item": [
+        {
+          "name": "Lookup Flight Disruption & Weather",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"flightNumber\": \"NH880\",\n  \"flightDate\": \"2026-12-15\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/disruptions/flights/lookup",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "disruptions", "flights", "lookup"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
+

@@ -1,0 +1,43 @@
+[
+  {
+    "preferenceId": "pref_usr01_buffer",
+    "userId": "usr_test_nizampet_01",
+    "category": "BUFFER",
+    "key": "CONSULATE_BUFFER_MINUTES",
+    "value": 120,
+    "source": "EXPLICIT_USER_SETTING",
+    "confidence": 1.0,
+    "overriddenByExplicit": false
+  },
+  {
+    "preferenceId": "pref_usr01_diet",
+    "userId": "usr_test_nizampet_01",
+    "category": "DIETARY",
+    "key": "DIETARY_TYPE",
+    "value": "PURE_VEGETARIAN",
+    "source": "EXPLICIT_USER_SETTING",
+    "confidence": 1.0,
+    "overriddenByExplicit": false
+  },
+  {
+    "preferenceId": "pref_usr02_mobility",
+    "userId": "usr_test_family_02",
+    "category": "MOBILITY",
+    "key": "WHEELCHAIR_RAMP_REQUIRED",
+    "value": true,
+    "source": "EXPLICIT_USER_SETTING",
+    "confidence": 1.0,
+    "overriddenByExplicit": false
+  },
+  {
+    "preferenceId": "pref_usr03_inferred_transit",
+    "userId": "usr_test_delhi_03",
+    "category": "TRANSIT",
+    "key": "PREFERRED_INTERCITY_MODE",
+    "value": "TRAIN",
+    "source": "LEARNED_INFERENCE",
+    "confidence": 0.72,
+    "overriddenByExplicit": false
+  }
+]
+

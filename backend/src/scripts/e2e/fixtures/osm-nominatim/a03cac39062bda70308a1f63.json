@@ -1,0 +1,20 @@
+{
+  "provider": "osm-nominatim",
+  "key": [
+    "place",
+    "hyderabad"
+  ],
+  "value": {
+    "place": {
+      "name": "Hyderabad",
+      "formatted": "Hyderabad, Telangana, India",
+      "lat": 17.39,
+      "lng": 78.49,
+      "city": "Hyderabad",
+      "district": "Hyderabad District",
+      "state": "Telangana",
+      "placeId": "osm:relation8637"
+    },
+    "region": false
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "provider": "osm-nominatim",
+  "key": [
+    "place",
+    "nizampet, hyderabad"
+  ],
+  "value": {
+    "place": {
+      "name": "Nizampet",
+      "formatted": "Nizampet, Telangana, India",
+      "lat": 17.39,
+      "lng": 78.49,
+      "city": "Hyderabad",
+      "district": "Hyderabad District",
+      "state": "Telangana",
+      "placeId": "osm:relation18336"
+    },
+    "region": false
+  }
+}

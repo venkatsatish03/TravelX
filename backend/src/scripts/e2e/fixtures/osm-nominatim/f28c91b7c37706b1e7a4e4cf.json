@@ -1,0 +1,17 @@
+{
+  "provider": "osm-nominatim",
+  "key": [
+    "geocode",
+    "navi mumbai test airport"
+  ],
+  "value": {
+    "name": "Navi Mumbai Test Airport",
+    "formatted": "Navi Mumbai Test Airport",
+    "lat": 18.99,
+    "lng": 73.07,
+    "city": "Navi Mumbai Test Airport",
+    "district": null,
+    "state": "",
+    "placeId": "osm:way2"
+  }
+}

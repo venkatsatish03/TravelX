@@ -1,0 +1,18 @@
+{
+  "provider": "railradar",
+  "key": [
+    "stations",
+    "navi mumbai"
+  ],
+  "value": [
+    {
+      "code": "TSNM",
+      "name": "Navi Mumbai Central",
+      "lat": 19.043000000000003,
+      "lng": 73.03970000000001,
+      "isActive": true,
+      "haltCount": 100,
+      "popularity": 10
+    }
+  ]
+}

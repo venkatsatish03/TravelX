@@ -1,0 +1,38 @@
+export { User }           from '../modules/auth/auth.model.js';
+export { Consent }        from '../modules/consent/consent.model.js';
+export { Preference }     from '../modules/profile/profile.model.js';
+export { UserPreferences } from '../modules/profile/preferences.model.js';
+export { Trip }           from '../modules/trips/trips.model.js';
+export { TripVersion }    from '../modules/planning/planning.model.js';
+export { JourneyVersion } from '../modules/journey/journey.model.js';
+export { RouteLeg }       from '../modules/routing/routing.model.js';
+export { AgentExecution } from '../modules/planning/agent-execution.model.js';
+export { ToolInvocation } from '../modules/audit/audit.model.js';
+export { Approval }       from '../modules/approvals/approvals.model.js';
+export { Booking }        from '../modules/booking/booking.model.js';
+export { CircleMember }   from '../modules/circle/circle.model.js';
+export { LocationPoint }  from '../modules/location/location.model.js';
+export { LocationShare } from '../modules/location/sharing.model.js';
+export { CheckIn }        from '../modules/checkins/checkins.model.js';
+export { Device }         from '../modules/devices/devices.model.js';
+export { Message }        from '../modules/messaging/messaging.model.js';
+export { Notification }   from '../modules/notify/notify.model.js';
+export { CommunityTrip, Follow } from '../modules/community/community.model.js';
+export { Report }         from '../modules/moderation/moderation.model.js';
+export { TripSignal }     from '../modules/autoheal/autoheal.model.js';
+export { Presence }       from '../modules/presence/presence.model.js';
+
+export type { IUser }           from '../modules/auth/auth.model.js';
+export type { IConsent }        from '../modules/consent/consent.model.js';
+export type { IPreference }     from '../modules/profile/profile.model.js';
+export type { IUserPreferences } from '../modules/profile/preferences.model.js';
+export type { ITrip }           from '../modules/trips/trips.model.js';
+export type { ITripVersion }    from '../modules/planning/planning.model.js';
+export type { IJourneyVersion } from '../modules/journey/journey.model.js';
+export type { IRouteLeg }       from '../modules/routing/routing.model.js';
+export type { IAgentExecution } from '../modules/planning/agent-execution.model.js';
+export type { IToolInvocation } from '../modules/audit/audit.model.js';
+export type { IApproval }       from '../modules/approvals/approvals.model.js';
+export type { IBooking }        from '../modules/booking/booking.model.js';
+export type { ICircleMember }   from '../modules/circle/circle.model.js';
+

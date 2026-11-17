@@ -1,0 +1,20 @@
+{
+  "provider": "osm-nominatim",
+  "key": [
+    "place",
+    "navi mumbai"
+  ],
+  "value": {
+    "place": {
+      "name": "Navi Mumbai",
+      "formatted": "Navi Mumbai, Maharashtra, India",
+      "lat": 19.033,
+      "lng": 73.0297,
+      "city": "Navi Mumbai",
+      "district": "Navi Mumbai District",
+      "state": "Maharashtra",
+      "placeId": "osm:relation79936"
+    },
+    "region": false
+  }
+}

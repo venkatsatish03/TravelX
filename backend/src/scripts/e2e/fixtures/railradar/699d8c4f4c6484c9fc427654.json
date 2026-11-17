@@ -1,0 +1,18 @@
+{
+  "provider": "railradar",
+  "key": [
+    "stations",
+    "chennai"
+  ],
+  "value": [
+    {
+      "code": "TSCH",
+      "name": "Chennai Central",
+      "lat": 13.09,
+      "lng": 80.28,
+      "isActive": true,
+      "haltCount": 100,
+      "popularity": 10
+    }
+  ]
+}

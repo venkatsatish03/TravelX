@@ -1,0 +1,17 @@
+{
+  "provider": "osm-nominatim",
+  "key": [
+    "reverse",
+    "12.9700,77.5900"
+  ],
+  "value": {
+    "name": "Bengaluru",
+    "formatted": "Bengaluru, Karnataka, India",
+    "lat": 12.97,
+    "lng": 77.59,
+    "city": "Bengaluru",
+    "district": "Bengaluru District",
+    "state": "Karnataka",
+    "placeId": "osm:way7"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "provider": "osm-nominatim",
+  "key": [
+    "geocode",
+    "chennai test airport"
+  ],
+  "value": {
+    "name": "Chennai Test Airport",
+    "formatted": "Chennai Test Airport",
+    "lat": 12.99,
+    "lng": 80.17,
+    "city": "Chennai Test Airport",
+    "district": null,
+    "state": "",
+    "placeId": "osm:way2"
+  }
+}

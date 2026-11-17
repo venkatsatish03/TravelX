@@ -1,0 +1,20 @@
+{
+  "provider": "osm-nominatim",
+  "key": [
+    "place",
+    "bangalore"
+  ],
+  "value": {
+    "place": {
+      "name": "Bangalore",
+      "formatted": "Bangalore, Karnataka, India",
+      "lat": 12.97,
+      "lng": 77.59,
+      "city": "Bengaluru",
+      "district": "Bengaluru District",
+      "state": "Karnataka",
+      "placeId": "osm:relation81304"
+    },
+    "region": false
+  }
+}

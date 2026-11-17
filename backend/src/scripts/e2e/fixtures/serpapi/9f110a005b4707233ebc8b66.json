@@ -1,0 +1,21 @@
+{
+  "provider": "serpapi",
+  "key": [
+    "autocomplete",
+    "chennai"
+  ],
+  "value": [
+    {
+      "type": "city",
+      "id": "/m/test-chennai",
+      "name": "Chennai",
+      "airports": [
+        {
+          "id": "TAB",
+          "name": "Chennai Test Airport",
+          "distance": "8 km"
+        }
+      ]
+    }
+  ]
+}

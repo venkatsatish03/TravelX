@@ -1,0 +1,6 @@
+{
+  "recordedAt": "2026-11-14T08:00:18.075Z",
+  "mode": "record-synthetic",
+  "source": "the synthetic test world (src/testing/e2e-world.ts), not real provider data",
+  "note": "Provider answers at the cache layer. Dates are stored as @D+n@ offsets from the recording day."
+}

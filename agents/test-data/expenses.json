@@ -1,0 +1,44 @@
+[
+  {
+    "expenseId": "44444444-4444-4444-4444-444444444401",
+    "tripId": "trp_nizampet_chennai_visa_01",
+    "userId": "usr_test_nizampet_01",
+    "category": "TRANSIT_INTERCITY",
+    "state": "COMMITTED_BOOKING",
+    "originalAmount": 3200,
+    "originalCurrency": "INR",
+    "exchangeRateUsed": 1.0,
+    "baseAmount": 3200,
+    "baseCurrency": "INR",
+    "description": "IndiGo Flight 6E-452 HYD-MAA",
+    "date": "2026-11-20"
+  },
+  {
+    "expenseId": "44444444-4444-4444-4444-444444444402",
+    "tripId": "trp_nizampet_chennai_visa_01",
+    "userId": "usr_test_nizampet_01",
+    "category": "ACCOMMODATION",
+    "state": "COMMITTED_BOOKING",
+    "originalAmount": 4500,
+    "originalCurrency": "INR",
+    "exchangeRateUsed": 1.0,
+    "baseAmount": 4500,
+    "baseCurrency": "INR",
+    "description": "Radisson Blu Hotel 1 Night",
+    "date": "2026-11-20"
+  },
+  {
+    "expenseId": "44444444-4444-4444-4444-444444444403",
+    "tripId": "trp_nizampet_chennai_visa_01",
+    "userId": "usr_test_nizampet_01",
+    "category": "FOOD_DINING",
+    "state": "SETTLED_EXPENSE",
+    "originalAmount": 350,
+    "originalCurrency": "INR",
+    "exchangeRateUsed": 1.0,
+    "baseAmount": 350,
+    "baseCurrency": "INR",
+    "description": "Saravana Bhavan Breakfast Thali",
+    "date": "2026-11-21"
+  }
+]

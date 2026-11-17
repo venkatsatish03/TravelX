@@ -1,0 +1,502 @@
+{
+  "info": {
+    "_postman_id": "voice-agent-13-collection",
+    "name": "JOURNEY AI ENGINE - Agent 13 Voice Agent API",
+    "description": "Comprehensive Postman test collection for Agent 13: Voice Agent across Phases 1-6.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8000"
+    },
+    {
+      "key": "testUserId",
+      "value": "pm-voice-user-001"
+    },
+    {
+      "key": "sessionId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Voice Foundation",
+      "item": [
+        {
+          "name": "1.1 Voice Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/voice/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "voice", "health"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "const res = pm.response.json();",
+                  "pm.test('Healthy or degraded status', function () { pm.expect(['healthy', 'degraded']).to.include(res.status); });",
+                  "pm.test('STT and TTS providers active', function () { pm.expect(res.sttProvider.name).to.eql('groq_whisper'); pm.expect(res.ttsProvider.name).to.eql('deterministic_synthesizer'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "1.2 Create Voice Session",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-user-id",
+                "value": "{{testUserId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"language\": \"en-US\",\n  \"voicePreferences\": {\n    \"voiceName\": \"Puck\",\n    \"speed\": 1.0\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/voice/sessions",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "voice", "sessions"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 201', function () { pm.response.to.have.status(201); });",
+                  "const res = pm.response.json();",
+                  "pm.test('Session created with active status', function () { pm.expect(res.sessionId).to.be.a('string'); pm.expect(res.status).to.eql('active'); });",
+                  "pm.environment.set('sessionId', res.sessionId);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "1.3 Get Voice Session",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-user-id",
+                "value": "{{testUserId}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/voice/sessions/{{sessionId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "voice", "sessions", "{{sessionId}}"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "const res = pm.response.json();",
+                  "pm.test('User ID matches session', function () { pm.expect(res.userId).to.eql(pm.variables.get('testUserId')); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "1.4 Unauthorized Cross-User Session Access (403)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-user-id",
+                "value": "unauthorized-stranger-999"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/voice/sessions/{{sessionId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "voice", "sessions", "{{sessionId}}"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 403', function () { pm.response.to.have.status(403); });",
+                  "const res = pm.response.json();",
+                  "pm.test('Error code is VOICE_SESSION_UNAUTHORIZED', function () { pm.expect(res.code).to.eql('VOICE_SESSION_UNAUTHORIZED'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Speech Synthesis & Audio Processing",
+      "item": [
+        {
+          "name": "2.1 Synthesize Speech to Base64 JSON",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-user-id",
+                "value": "{{testUserId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"Welcome to Tokyo! Your hotel is booked near Shinjuku.\",\n  \"language\": \"en-US\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/voice/synthesize",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "voice", "synthesize"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "const res = pm.response.json();",
+                  "pm.test('Audio format and duration present', function () { pm.expect(res.format).to.eql('wav'); pm.expect(res.durationMs).to.be.above(0); pm.expect(res.audioBase64).to.be.a('string'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "2.2 Synthesize Speech to Binary WAV Bytes",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-user-id",
+                "value": "{{testUserId}}"
+              },
+              {
+                "key": "Accept",
+                "value": "audio/wav"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"Proceed to gate 42 for flight departure.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/voice/synthesize",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "voice", "synthesize"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Content-Type is audio/wav', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('audio/wav'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "2.3 Reject Corrupt Audio on Transcribe (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-user-id",
+                "value": "{{testUserId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"audioBase64\": \"dG9vX3NtYWxs\",\n  \"mimeType\": \"audio/wav\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/voice/transcribe",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "voice", "transcribe"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400', function () { pm.response.to.have.status(400); });",
+                  "const res = pm.response.json();",
+                  "pm.test('Error code is INVALID_AUDIO', function () { pm.expect(res.code).to.eql('INVALID_AUDIO'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Conversational Voice Turns & Actions",
+      "item": [
+        {
+          "name": "3.1 Search Flight Conversational Turn",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-user-id",
+                "value": "{{testUserId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sessionId\": \"{{sessionId}}\",\n  \"transcript\": \"Find me morning flights to Tokyo\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/voice/turn",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "voice", "turn"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "const res = pm.response.json();",
+                  "pm.test('Dual response spokenText and flight uiPayload', function () { pm.expect(res.spokenText).to.be.a('string'); pm.expect(res.uiPayload.type).to.eql('flight_search_results'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "3.2 Consequential Action Gate (Requires Confirmation)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-user-id",
+                "value": "{{testUserId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sessionId\": \"{{sessionId}}\",\n  \"transcript\": \"Book this flight for me now\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/voice/turn",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "voice", "turn"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "const res = pm.response.json();",
+                  "pm.test('Requires verbal confirmation', function () { pm.expect(res.requiresConfirmation).to.eql(true); pm.expect(res.pendingAction.actionType).to.eql('BOOK'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "3.3 Confirm Pending Action Verbally",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-user-id",
+                "value": "{{testUserId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sessionId\": \"{{sessionId}}\",\n  \"transcript\": \"Yes, confirm and book it\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/voice/turn",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "voice", "turn"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "const res = pm.response.json();",
+                  "pm.test('Action executed after verbal confirmation', function () { pm.expect(res.actionConfirmed).to.eql(true); pm.expect(res.uiPayload.status).to.eql('COMPLETED'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "3.4 Emergency SOS Voice Assistance Fast-Path",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-user-id",
+                "value": "{{testUserId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sessionId\": \"{{sessionId}}\",\n  \"transcript\": \"Emergency! I lost my passport and need immediate crisis help\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/voice/turn",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "voice", "turn"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "const res = pm.response.json();",
+                  "pm.test('Immediate emergency dispatch without confirmation', function () { pm.expect(res.category).to.eql('EMERGENCY'); pm.expect(res.targetAgent).to.eql('safety_agent'); pm.expect(res.uiPayload.alertLevel).to.eql('CRITICAL'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "3.5 Dynamic Language Switch to Spanish",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-user-id",
+                "value": "{{testUserId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sessionId\": \"{{sessionId}}\",\n  \"transcript\": \"Switch to Spanish please\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/voice/turn",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "voice", "turn"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "const res = pm.response.json();",
+                  "pm.test('Language updated to Spanish', function () { pm.expect(res.language).to.eql('es-ES'); pm.expect(res.uiPayload.action).to.eql('LANGUAGE_SWITCHED'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "3.6 Close Voice Session",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "x-user-id",
+                "value": "{{testUserId}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/voice/sessions/{{sessionId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "voice", "sessions", "{{sessionId}}"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "const res = pm.response.json();",
+                  "pm.test('Session marked closed', function () { pm.expect(res.status).to.eql('closed'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+

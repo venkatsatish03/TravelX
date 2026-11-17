@@ -1,0 +1,21 @@
+{
+  "provider": "serpapi",
+  "key": [
+    "autocomplete",
+    "bengaluru"
+  ],
+  "value": [
+    {
+      "type": "city",
+      "id": "/m/test-bengaluru",
+      "name": "Bengaluru",
+      "airports": [
+        {
+          "id": "TAD",
+          "name": "Bengaluru Test Airport",
+          "distance": "33 km"
+        }
+      ]
+    }
+  ]
+}

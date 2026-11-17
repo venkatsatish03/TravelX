@@ -1,0 +1,51 @@
+{
+  "provider": "railradar",
+  "key": [
+    "between",
+    "TSHY",
+    "TSCH",
+    "@D+0@"
+  ],
+  "value": [
+    {
+      "train": {
+        "number": "90010",
+        "name": "Test Superfast Express",
+        "type": "Superfast Express"
+      },
+      "from": {
+        "code": "TSHY",
+        "name": "Hyderabad Central",
+        "departure": "18:30",
+        "day": 1
+      },
+      "to": {
+        "code": "TSCH",
+        "name": "Chennai Central",
+        "arrival": "06:05",
+        "day": 2
+      },
+      "distance": 619
+    },
+    {
+      "train": {
+        "number": "90011",
+        "name": "Test Mail Express",
+        "type": "Mail/Express"
+      },
+      "from": {
+        "code": "TSHY",
+        "name": "Hyderabad Central",
+        "departure": "21:15",
+        "day": 1
+      },
+      "to": {
+        "code": "TSCH",
+        "name": "Chennai Central",
+        "arrival": "08:50",
+        "day": 2
+      },
+      "distance": 619
+    }
+  ]
+}

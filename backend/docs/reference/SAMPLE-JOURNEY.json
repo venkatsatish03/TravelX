@@ -1,0 +1,286 @@
+{
+  "generatedAt": "2026-11-14T07:40:07.514Z",
+  "message": "I have an interview in Bangalore at 12:00 on 15 Nov, then a conference in Navi Mumbai at 10:00 on 16 Nov",
+  "origin": "Hyderabad",
+  "trip": {
+    "title": "Hyderabad → Bangalore → Navi Mumbai",
+    "travellers": 1,
+    "events": [
+      {
+        "id": "ev_6af810562701380becece808",
+        "label": "Interview",
+        "at": "2026-11-15T12:00:00+05:30",
+        "place": {
+          "name": "Bengaluru",
+          "lat": 12.9767936,
+          "lng": 77.590082
+        },
+        "placeText": "Bangalore"
+      },
+      {
+        "id": "ev_6af810562701380becece809",
+        "label": "Conference",
+        "at": "2026-11-16T10:00:00+05:30",
+        "place": {
+          "name": "Navi Mumbai",
+          "lat": 19.0308262,
+          "lng": 73.0198537
+        },
+        "placeText": "Navi Mumbai"
+      }
+    ]
+  },
+  "journey": {
+    "tripId": "6af810492701380becece7fb",
+    "version": 1,
+    "title": "Hyderabad → Bangalore → Navi Mumbai",
+    "travellers": 1,
+    "currency": "INR",
+    "totals": {
+      "perPerson": 22050,
+      "group": 22050,
+      "headline": "person",
+      "approxPortionPerPerson": 2115,
+      "travelMin": 878,
+      "startAt": "2026-11-14T18:30:00+05:30",
+      "endAt": "2026-11-16T11:00:00+05:30"
+    },
+    "stages": [
+      {
+        "id": "e1-to-station",
+        "order": 1,
+        "kind": "commute",
+        "title": "Cab to Kacheguda",
+        "subtitle": "2.4 km · about 5 min",
+        "from": {
+          "name": "Hyderabad",
+          "lat": 17.385,
+          "lng": 78.4867
+        },
+        "to": {
+          "name": "Kacheguda",
+          "lat": 17.38927,
+          "lng": 78.4991849
+        },
+        "startAt": "2026-11-14T18:30:00+05:30",
+        "endAt": "2026-11-14T18:35:00+05:30",
+        "durationMin": 5,
+        "mode": "cab",
+        "amount": 140,
+        "valueState": "estimate",
+        "locked": false,
+        "extras": []
+      },
+      {
+        "id": "e1-train",
+        "order": 2,
+        "kind": "transport",
+        "title": "12785 Ashokapuram SF Express",
+        "subtitle": "SL · Kacheguda (KCG) · 11h 05m",
+        "from": {
+          "name": "Kacheguda",
+          "lat": 17.38927,
+          "lng": 78.4991849
+        },
+        "to": {
+          "name": "KSR Bengaluru",
+          "lat": 12.97759,
+          "lng": 77.5684
+        },
+        "startAt": "2026-11-14T19:05:00+05:30",
+        "endAt": "2026-11-15T06:10:00+05:30",
+        "durationMin": 665,
+        "mode": "train",
+        "amount": 395,
+        "valueState": "estimate",
+        "locked": false,
+        "extras": [
+          {
+            "id": "e1-train-snack",
+            "kind": "break",
+            "title": "Snack break",
+            "startAt": "2026-11-15T00:38:00+05:30",
+            "durationMin": 20,
+            "amount": 150,
+            "valueState": "estimate"
+          }
+        ],
+        "source": {
+          "name": "search_transport:train",
+          "retrievedAt": "2026-11-14T07:39:57.503Z"
+        }
+      },
+      {
+        "id": "e1-to-venue",
+        "order": 3,
+        "kind": "commute",
+        "title": "Cab to Bengaluru",
+        "subtitle": "4.3 km · about 10 min",
+        "from": {
+          "name": "KSR Bengaluru",
+          "lat": 12.97759,
+          "lng": 77.5684
+        },
+        "to": {
+          "name": "Bengaluru",
+          "lat": 12.9767936,
+          "lng": 77.590082
+        },
+        "startAt": "2026-11-15T06:20:00+05:30",
+        "endAt": "2026-11-15T06:30:00+05:30",
+        "durationMin": 10,
+        "mode": "cab",
+        "amount": 180,
+        "valueState": "estimate",
+        "locked": false,
+        "extras": []
+      },
+      {
+        "id": "e1-event",
+        "order": 4,
+        "kind": "event",
+        "title": "Interview",
+        "subtitle": "Bangalore",
+        "from": {
+          "name": "Bengaluru",
+          "lat": 12.9767936,
+          "lng": 77.590082
+        },
+        "to": {
+          "name": "Bengaluru",
+          "lat": 12.9767936,
+          "lng": 77.590082
+        },
+        "startAt": "2026-11-15T12:00:00+05:30",
+        "endAt": "2026-11-15T13:00:00+05:30",
+        "durationMin": 60,
+        "amount": null,
+        "valueState": "unknown",
+        "locked": true,
+        "extras": [],
+        "event": {
+          "label": "Interview",
+          "at": "2026-11-15T12:00:00+05:30",
+          "place": {
+            "name": "Bengaluru",
+            "lat": 12.9767936,
+            "lng": 77.590082
+          }
+        }
+      },
+      {
+        "id": "e2-to-airport",
+        "order": 5,
+        "kind": "commute",
+        "title": "Cab to Kempegowda International Airport Bengaluru",
+        "subtitle": "34.3 km · about 48 min",
+        "from": {
+          "name": "Bengaluru",
+          "lat": 12.9767936,
+          "lng": 77.590082
+        },
+        "to": {
+          "name": "Kempegowda International Airport Bengaluru",
+          "lat": 13.1976048,
+          "lng": 77.7074856
+        },
+        "startAt": "2026-11-16T03:17:00+05:30",
+        "endAt": "2026-11-16T04:05:00+05:30",
+        "durationMin": 48,
+        "mode": "cab",
+        "amount": 720,
+        "valueState": "estimate",
+        "locked": false,
+        "extras": []
+      },
+      {
+        "id": "e2-flight",
+        "order": 6,
+        "kind": "transport",
+        "title": "Akasa Air QP 1331",
+        "subtitle": "Economy · Kempegowda International Airport Bengaluru · 2h 00m",
+        "from": {
+          "name": "Kempegowda International Airport Bengaluru",
+          "lat": 13.1976048,
+          "lng": 77.7074856
+        },
+        "to": {
+          "name": "Chhatrapati Shivaji Maharaj International Airport Mumbai",
+          "lat": 19.0901376,
+          "lng": 72.8638223
+        },
+        "startAt": "2026-11-16T05:35:00+05:30",
+        "endAt": "2026-11-16T07:35:00+05:30",
+        "durationMin": 120,
+        "mode": "flight",
+        "amount": 19935,
+        "valueState": "quote",
+        "locked": false,
+        "extras": [],
+        "source": {
+          "name": "search_transport:flight",
+          "retrievedAt": "2026-11-14T07:40:05.933Z"
+        }
+      },
+      {
+        "id": "e2-to-venue",
+        "order": 7,
+        "kind": "commute",
+        "title": "Cab to Navi Mumbai",
+        "subtitle": "24.1 km · about 30 min",
+        "from": {
+          "name": "Chhatrapati Shivaji Maharaj International Airport Mumbai",
+          "lat": 19.0901376,
+          "lng": 72.8638223
+        },
+        "to": {
+          "name": "Navi Mumbai",
+          "lat": 19.0308262,
+          "lng": 73.0198537
+        },
+        "startAt": "2026-11-16T08:05:00+05:30",
+        "endAt": "2026-11-16T08:35:00+05:30",
+        "durationMin": 30,
+        "mode": "cab",
+        "amount": 530,
+        "valueState": "estimate",
+        "locked": false,
+        "extras": []
+      },
+      {
+        "id": "e2-event",
+        "order": 8,
+        "kind": "event",
+        "title": "Conference",
+        "subtitle": "Navi Mumbai",
+        "from": {
+          "name": "Navi Mumbai",
+          "lat": 19.0308262,
+          "lng": 73.0198537
+        },
+        "to": {
+          "name": "Navi Mumbai",
+          "lat": 19.0308262,
+          "lng": 73.0198537
+        },
+        "startAt": "2026-11-16T10:00:00+05:30",
+        "endAt": "2026-11-16T11:00:00+05:30",
+        "durationMin": 60,
+        "amount": null,
+        "valueState": "unknown",
+        "locked": true,
+        "extras": [],
+        "event": {
+          "label": "Conference",
+          "at": "2026-11-16T10:00:00+05:30",
+          "place": {
+            "name": "Navi Mumbai",
+            "lat": 19.0308262,
+            "lng": 73.0198537
+          }
+        }
+      }
+    ],
+    "warnings": []
+  }
+}

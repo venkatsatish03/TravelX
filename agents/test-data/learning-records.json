@@ -1,0 +1,36 @@
+[
+  {
+    "recordId": "lr_usr_usr_test_nizampet_01_CONSULATE_BUFFER_MINS_v1",
+    "scope": "USER_SPECIFIC",
+    "userId": "usr_test_nizampet_01",
+    "agent": "itinerary_agent",
+    "patternKey": "CONSULATE_BUFFER_MINS",
+    "patternValue": { "bufferMinutes": 120 },
+    "version": 1,
+    "status": "ACTIVE",
+    "provenance": {
+      "source": "USER_FEEDBACK",
+      "feedbackId": "fb_nizampet_01",
+      "notes": "User confirmed 120m buffer needed for Anna Salai consulate"
+    }
+  },
+  {
+    "recordId": "lr_global_budget_agent_GOA_CAB_SURGE_v1",
+    "scope": "COLLECTIVE_ANONYMIZED",
+    "agent": "budget_agent",
+    "patternKey": "GOA_CAB_SURGE",
+    "patternValue": { "localCabMultiplier": 1.4 },
+    "version": 1,
+    "status": "ACTIVE",
+    "provenance": {
+      "source": "AGGREGATED_PATTERNS",
+      "sampleSize": 12,
+      "notes": "Verified off-app local taxi surcharge in South Goa"
+    },
+    "evaluation": {
+      "accuracyScore": 0.92,
+      "benchmarkDetails": "Validated across 12 traveler expense logs"
+    }
+  }
+]
+

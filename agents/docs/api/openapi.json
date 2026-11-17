@@ -1,0 +1,846 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Tavira — Intelligent Travel Companion & Planner API",
+    "version": "1.0.0",
+    "description": "Production-grade, API-first backend for Tavira — Intelligent Travel Companion & Planner powered by LangGraph.js, Groq SDK inference, SerpApi Google Flights, and authentic real-world travel APIs."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:4000",
+      "description": "Local Fastify Backend Server (Port 4000)"
+    },
+    {
+      "url": "http://localhost:3000",
+      "description": "Claude Tools Companion Server (Port 3000)"
+    }
+  ],
+  "tags": [
+    { "name": "System Health", "description": "Liveness, readiness, and upstream provider health checks" },
+    { "name": "Agent Orchestration", "description": "LangGraph multi-agent orchestration, supervisor dispatch, and execution" },
+    { "name": "Flight Search", "description": "SerpApi Google Flights discovery, booking safety flags, and pricing" },
+    { "name": "Multimodal Layover", "description": "Connection detection, risk buffers, grounded dining, attractions, and medical facilities" },
+    { "name": "Claude Tools Companion", "description": "Transport search (train, flight, bus) and accommodation search" },
+    { "name": "Safety Agent", "description": "Government advisories, risk scoring, scams, and emergency hotlines" },
+    { "name": "Translator Agent", "description": "Multilingual translations, OCR vision, and bidirectional dialogue" },
+    { "name": "Disruption Agent", "description": "Real-time flight and transit tracking, METAR weather, and itinerary re-routing" },
+    { "name": "Problem Solver Agent", "description": "Crisis triage, lost documents, stranded travelers, and consular escalation" },
+    { "name": "Personalization Agent", "description": "Traveler DNA profiles, preference learning, GDPR compliance, and tailored rankings" },
+    { "name": "Voice Agent", "description": "Whisper Large v3 STT, natural speech TTS, WebSocket streaming, and conversational turns" },
+    { "name": "Multi-Event Journey", "description": "Natural-language multi-event journey planning, per-hop tool execution, and stage-level replanning with historical immutability" }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Application Health Check",
+        "tags": ["System Health"],
+        "responses": {
+          "200": {
+            "description": "System status and uptime",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": { "type": "string", "example": "ok" },
+                    "timestamp": { "type": "string", "format": "date-time" },
+                    "version": { "type": "string", "example": "0.1.0" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health/providers": {
+      "get": {
+        "summary": "External Provider Health & Authentication Status",
+        "tags": ["System Health"],
+        "responses": {
+          "200": {
+            "description": "Live health matrix across Groq, SerpApi, Open-Meteo, Nominatim, OSRM, Frankfurter FX, DeepL, and Amadeus",
+            "content": {
+              "application/json": {
+                "schema": { "type": "object" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/run": {
+      "post": {
+        "summary": "Primary Agent Execution & Multi-Proposal Generator (Trip Planner / Specialist)",
+        "tags": ["Agent Orchestration"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["requestId", "message"],
+                "properties": {
+                  "requestId": { "type": "string", "example": "req_hyd_chennai_001" },
+                  "agent": { "type": "string", "example": "trip_planner_agent" },
+                  "userId": { "type": "string", "example": "usr_traveler_101" },
+                  "message": { "type": "string", "example": "Trip: Nizampet, Hyderabad to Chennai for visa interview at 10 AM on 2026-11-19 for 1 traveller" },
+                  "context": {
+                    "type": "object",
+                    "properties": {
+                      "toolBaseUrl": { "type": "string", "example": "http://localhost:3000" },
+                      "from": { "type": "string", "example": "Nizampet, Hyderabad" },
+                      "to": { "type": "string", "example": "Chennai" },
+                      "startDate": { "type": "string", "example": "2026-11-19" },
+                      "travellers": { "type": "integer", "example": 1 },
+                      "budgetCap": { "type": "number", "example": 15000 },
+                      "currency": { "type": "string", "example": "INR" }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Differentiated trip proposals strictly conforming to AgentResponse and TripPlans contracts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "requestId": { "type": "string" },
+                    "status": { "type": "string", "example": "success" },
+                    "data": { "type": "object" }
+                  }
+                }
+              }
+            }
+          },
+          "502": { "description": "Claude tools upstream unavailable or circuit broken" },
+          "503": { "description": "Claude tools base URL not configured" }
+        }
+      }
+    },
+    "/api/v1/agents": {
+      "get": {
+        "summary": "List all 13 registered travel agents",
+        "tags": ["Agent Orchestration"],
+        "responses": {
+          "200": {
+            "description": "All 13 specialized agents metadata, identifiers, and capabilities",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "totalAgents": { "type": "integer", "example": 13 },
+                    "agents": { "type": "array", "items": { "type": "object" } }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/agents/execute": {
+      "post": {
+        "summary": "Execute LangGraph Unified Orchestrator Workflow with Intent Routing",
+        "tags": ["Agent Orchestration"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["userId", "query"],
+                "properties": {
+                  "userId": { "type": "string", "example": "usr_traveler_101" },
+                  "sessionId": { "type": "string", "example": "sess_88201" },
+                  "query": { "type": "string", "example": "Plan a 5-day cultural trip to Kyoto with a $3,000 budget." },
+                  "targetAgent": { "type": "string", "nullable": true },
+                  "userContext": { "type": "object" },
+                  "tripContext": { "type": "object" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "LangGraph multi-agent execution response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "sessionId": { "type": "string" },
+                    "plan": { "type": "object" },
+                    "agentResponses": { "type": "object" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/agents/{agentId}/execute": {
+      "post": {
+        "summary": "Execute a specific specialist agent directly by ID",
+        "tags": ["Agent Orchestration"],
+        "parameters": [
+          { "name": "agentId", "in": "path", "required": true, "schema": { "type": "string" }, "example": "trip_planner_agent" }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["requestId", "agent", "userId", "message"],
+                "properties": {
+                  "requestId": { "type": "string" },
+                  "agent": { "type": "string" },
+                  "userId": { "type": "string" },
+                  "message": { "type": "string" },
+                  "context": { "type": "object" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Structured specialist agent response" }
+        }
+      }
+    },
+    "/api/v1/flights/search": {
+      "post": {
+        "summary": "Real-time Flight Search via SerpApi Google Flights API",
+        "tags": ["Flight Search"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["origin", "destination", "departureDate"],
+                "properties": {
+                  "origin": { "type": "string", "example": "HYD", "description": "IATA code or city" },
+                  "destination": { "type": "string", "example": "DEL", "description": "IATA code or city" },
+                  "departureDate": { "type": "string", "format": "date", "example": "2026-12-15" },
+                  "returnDate": { "type": "string", "format": "date", "example": "2026-12-22" },
+                  "tripType": { "type": "string", "enum": ["ONE_WAY", "ROUND_TRIP"], "default": "ONE_WAY" },
+                  "adults": { "type": "integer", "default": 1 },
+                  "children": { "type": "integer", "default": 0 },
+                  "infants": { "type": "integer", "default": 0 },
+                  "cabinClass": { "type": "string", "enum": ["ECONOMY", "PREMIUM_ECONOMY", "BUSINESS", "FIRST"], "default": "ECONOMY" },
+                  "currency": { "type": "string", "default": "INR" },
+                  "nonStop": { "type": "boolean", "default": false }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Normalized flight search results with booking links, layover times, and safety flags",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": true },
+                    "provider": { "type": "string", "example": "SERPAPI" },
+                    "searchStatus": { "type": "string", "example": "AUTHENTIC" },
+                    "bookingStatus": { "type": "string", "example": "EXTERNAL_ONLY" },
+                    "searchTimestamp": { "type": "string", "format": "date-time" },
+                    "currency": { "type": "string", "example": "INR" },
+                    "totalResults": { "type": "integer", "example": 15 },
+                    "flights": { "type": "array", "items": { "type": "object" } },
+                    "warnings": { "type": "array", "items": { "type": "string" } }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "description": "Validation error in search parameters" }
+        }
+      }
+    },
+    "/api/v1/layover/detect": {
+      "post": {
+        "summary": "Detect Journey Connections, Buffers, and Usable Free Time",
+        "tags": ["Multimodal Layover"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["journeySegments"],
+                "properties": {
+                  "journeySegments": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": ["id", "mode", "origin", "destination", "departureTime", "arrivalTime"],
+                      "properties": {
+                        "id": { "type": "string", "example": "seg-1" },
+                        "mode": { "type": "string", "enum": ["flight", "train", "bus", "ferry"], "example": "flight" },
+                        "carrier": { "type": "string", "example": "IndiGo" },
+                        "identifier": { "type": "string", "example": "6E-512" },
+                        "origin": { "type": "string", "example": "HYD" },
+                        "destination": { "type": "string", "example": "BOM" },
+                        "departureTime": { "type": "string", "format": "date-time", "example": "2026-12-15T06:00:00.000Z" },
+                        "arrivalTime": { "type": "string", "format": "date-time", "example": "2026-12-15T07:30:00.000Z" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Detected layover connections with usable time, connection risk, and security buffers",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": true },
+                    "totalConnections": { "type": "integer", "example": 1 },
+                    "connections": { "type": "array", "items": { "type": "object" } }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/layover/plan": {
+      "post": {
+        "summary": "Generate Complete Intelligent Multimodal Layover Experience",
+        "tags": ["Multimodal Layover"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["incomingSegment", "outgoingSegment"],
+                "properties": {
+                  "incomingSegment": { "type": "object" },
+                  "outgoingSegment": { "type": "object" },
+                  "preferences": {
+                    "type": "object",
+                    "properties": {
+                      "dietaryRestrictions": { "type": "array", "items": { "type": "string" }, "example": ["vegetarian"] },
+                      "interests": { "type": "array", "items": { "type": "string" }, "example": ["culture", "coffee"] },
+                      "pace": { "type": "string", "enum": ["RELAXED", "MODERATE", "FAST"], "default": "RELAXED" }
+                    }
+                  },
+                  "currency": { "type": "string", "default": "INR" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Full layover plan with dining, attractions, nearby emergency services, and return transit schedule",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": true },
+                    "hub": { "type": "string" },
+                    "connection": { "type": "object" },
+                    "dining": { "type": "array", "items": { "type": "object" } },
+                    "attractions": { "type": "array", "items": { "type": "object" } },
+                    "medical": { "type": "array", "items": { "type": "object" } },
+                    "itinerary": { "type": "array", "items": { "type": "object" } },
+                    "safety": { "type": "object" },
+                    "warnings": { "type": "array", "items": { "type": "string" } }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/internal/tools/search_transport": {
+      "post": {
+        "summary": "Claude Tools Companion: Search Transport Options (Train / Flight / Bus)",
+        "tags": ["Claude Tools Companion"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["tripId", "mode"],
+                "properties": {
+                  "tripId": { "type": "string", "example": "chennai" },
+                  "mode": { "type": "string", "enum": ["train", "flight", "bus"], "example": "train" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Authentic transport cards with carriers, timings, and ticket prices" }
+        }
+      }
+    },
+    "/internal/tools/search_stays": {
+      "post": {
+        "summary": "Claude Tools Companion: Search Stays Near Landmark or Venue",
+        "tags": ["Claude Tools Companion"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["tripId", "near"],
+                "properties": {
+                  "tripId": { "type": "string", "example": "chennai" },
+                  "near": { "type": "string", "example": "U.S. Consulate General Chennai" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Grounded accommodation options with distance and nightly pricing" }
+        }
+      }
+    },
+    "/api/v1/safety/assess": {
+      "post": {
+        "summary": "Destination Safety Assessment & Diplomatic Advisories",
+        "tags": ["Safety Agent"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["destination"],
+                "properties": {
+                  "destination": { "type": "string", "example": "Madrid, Spain" },
+                  "nationality": { "type": "string", "example": "US" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Official government advisories (FCDO, MEA, US State Dept), scam warnings, emergency contacts" }
+        }
+      }
+    },
+    "/api/v1/translator/translate": {
+      "post": {
+        "summary": "Multilingual Travel Phrase Translation with Cultural Etiquette",
+        "tags": ["Translator Agent"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["text", "targetLanguage"],
+                "properties": {
+                  "text": { "type": "string", "example": "Where is the subway station?" },
+                  "targetLanguage": { "type": "string", "example": "JA" },
+                  "sourceLanguage": { "type": "string", "example": "EN" },
+                  "formality": { "type": "string", "enum": ["casual", "polite", "formal"], "default": "polite" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Translated text, politeness notes, and phonetic pronunciation" }
+        }
+      }
+    },
+    "/api/v1/translator/ocr": {
+      "post": {
+        "summary": "Multimodal Vision OCR Translation for Foreign Menus & Signs",
+        "tags": ["Translator Agent"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": ["image"],
+                "properties": {
+                  "image": { "type": "string", "format": "binary" },
+                  "targetLanguage": { "type": "string", "example": "EN" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Detected foreign script, extracted text, and English translation" }
+        }
+      }
+    },
+    "/api/v1/disruptions/flights/lookup": {
+      "post": {
+        "summary": "Real-time Flight Tracking, Delay Assessment & METAR Weather",
+        "tags": ["Disruption Agent"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["flightNumber"],
+                "properties": {
+                  "flightNumber": { "type": "string", "example": "NH880" },
+                  "flightDate": { "type": "string", "format": "date", "example": "2026-12-15" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Flight status, live airport weather conditions, delay magnitude, and alternative connections" }
+        }
+      }
+    },
+    "/api/v1/problems/resolve": {
+      "post": {
+        "summary": "Travel Crisis & Emergency Resolution Assistant",
+        "tags": ["Problem Solver Agent"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["description"],
+                "properties": {
+                  "description": { "type": "string", "example": "I lost my passport and wallet in Rome." },
+                  "userLocation": { "type": "string", "example": "Rome, Italy" },
+                  "userId": { "type": "string", "example": "usr_traveler_101" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Triage severity, step-by-step checklist, consular hotlines, and crisis escalation ticket" }
+        }
+      }
+    },
+    "/api/v1/personalization/profile": {
+      "post": {
+        "summary": "Upsert Traveler DNA Profile & Preference Dimensions",
+        "tags": ["Personalization Agent"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["userId"],
+                "properties": {
+                  "userId": { "type": "string", "example": "usr_traveler_101" },
+                  "preferences": {
+                    "type": "object",
+                    "properties": {
+                      "dietary": { "type": "array", "items": { "type": "string" }, "example": ["vegan", "halal"] },
+                      "lodging": { "type": "string", "example": "boutique" },
+                      "activityPace": { "type": "string", "enum": ["RELAXED", "BALANCED", "INTENSIVE"] }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Updated traveler DNA profile" }
+        }
+      }
+    },
+    "/api/v1/personalization/recommend": {
+      "post": {
+        "summary": "Intelligent Personalized Ranking Tailored to Traveler DNA",
+        "tags": ["Personalization Agent"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["userId", "items"],
+                "properties": {
+                  "userId": { "type": "string", "example": "usr_traveler_101" },
+                  "items": { "type": "array", "items": { "type": "object" } }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Personalized ranked items with match scores and explanation" }
+        }
+      }
+    },
+    "/api/v1/voice/transcribe": {
+      "post": {
+        "summary": "Speech-to-Text Transcription via Groq Whisper Large v3",
+        "tags": ["Voice Agent"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": ["audio"],
+                "properties": {
+                  "audio": { "type": "string", "format": "binary" },
+                  "language": { "type": "string", "example": "en" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "High-accuracy transcription text and detected language" }
+        }
+      }
+    },
+    "/api/v1/voice/synthesize": {
+      "post": {
+        "summary": "Text-to-Speech Natural Audio Synthesis",
+        "tags": ["Voice Agent"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["text"],
+                "properties": {
+                  "text": { "type": "string", "example": "Welcome to your flight booking center." },
+                  "language": { "type": "string", "example": "en-US" },
+                  "voice": { "type": "string", "example": "Microsoft David Desktop" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Synthesized audio bytes (WAV/PCM) or base64 audio payload" }
+        }
+      }
+    },
+    "/api/v1/voice/turn": {
+      "post": {
+        "summary": "Dual Spoken & UI Structured Conversational Voice Turn",
+        "tags": ["Voice Agent"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["transcript"],
+                "properties": {
+                  "transcript": { "type": "string", "example": "Find flights from Hyderabad to Delhi on December 15" },
+                  "sessionId": { "type": "string", "example": "voice_sess_001" },
+                  "userId": { "type": "string", "example": "usr_voice_tester" },
+                  "detectedLanguage": { "type": "string", "example": "en-US" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Dual response: audio speech synthesis + rich structured UI payload",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "spokenText": { "type": "string" },
+                    "audioBase64": { "type": "string" },
+                    "uiPayload": { "type": "object" },
+                    "intent": { "type": "string" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/journeys/plan": {
+      "post": {
+        "summary": "Plan Multi-Event Journey",
+        "description": "Extracts events, dates, and destinations from natural language, plans a multi-stage journey using per-hop tools (SerpApi flights, Claude tools, OSRM), and embeds contextual extras.",
+        "tags": ["Multi-Event Journey"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["request"],
+                "properties": {
+                  "request": { "type": "string", "example": "Plan a trip from Hyderabad to Singapore for Fintech Summit from 15th to 18th Oct, then to Kuala Lumpur for Tech In Asia on 20th Oct, and back." },
+                  "userId": { "type": "string", "example": "usr_traveler_default" },
+                  "preferences": {
+                    "type": "object",
+                    "properties": {
+                      "transportPreference": { "type": "array", "items": { "type": "string", "enum": ["FLIGHT", "TRAIN", "CAB", "BUS"] } },
+                      "budget": { "type": "number", "example": 80000 },
+                      "currency": { "type": "string", "example": "INR" },
+                      "dietaryRestrictions": { "type": "array", "items": { "type": "string" } }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Synthesized multi-stage journey with validated hops and contextual extras",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": true },
+                    "journey": { "type": "object" },
+                    "warnings": { "type": "array", "items": { "type": "string" } },
+                    "timestamp": { "type": "string", "format": "date-time" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/journeys/replan": {
+      "post": {
+        "summary": "Replan Selected Journey Stage",
+        "description": "Replans a specified stage (ALTERNATIVE or REMOVE) and recalculates downstream stages while strictly preserving all prior stages as immutable.",
+        "tags": ["Multi-Event Journey"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["journeyId", "stageId", "action"],
+                "properties": {
+                  "journeyId": { "type": "string", "example": "jrn_1731568291000_abcde" },
+                  "stageId": { "type": "string", "example": "stg_tr_1_HYD_SIN" },
+                  "action": { "type": "string", "enum": ["ALTERNATIVE", "REMOVE"] },
+                  "hint": { "type": "string", "example": "prefer flight with fewer stops" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Replanned journey with incremented version and immutability audit metadata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": true },
+                    "journey": { "type": "object" },
+                    "replanMetadata": { "type": "object" },
+                    "timestamp": { "type": "string", "format": "date-time" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/journeys/{journeyId}": {
+      "get": {
+        "summary": "Get Journey Plan",
+        "description": "Retrieves latest journey or a specific version by ID.",
+        "tags": ["Multi-Event Journey"],
+        "parameters": [
+          { "name": "journeyId", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "version", "in": "query", "required": false, "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Journey object",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": true },
+                    "journey": { "type": "object" }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Journey not found"
+          }
+        }
+      }
+    },
+    "/api/v1/journeys/{journeyId}/versions": {
+      "get": {
+        "summary": "List Journey Version History",
+        "description": "Retrieves all historical versions of a replanned journey for audit and comparison.",
+        "tags": ["Multi-Event Journey"],
+        "parameters": [
+          { "name": "journeyId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of all journey versions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": true },
+                    "journeyId": { "type": "string" },
+                    "totalVersions": { "type": "integer" },
+                    "versions": { "type": "array", "items": { "type": "object" } }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

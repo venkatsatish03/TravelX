@@ -1,0 +1,8 @@
+{
+  "provider": "osm-nominatim",
+  "key": [
+    "place",
+    "qwzxv plkjhgf nowhere"
+  ],
+  "value": null
+}

@@ -1,0 +1,43 @@
+{
+  "name": "backend",
+  "version": "1.0.0",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/apps/app.api.ts",
+    "build": "tsc && cp -R src/providers/data dist/providers/",
+    "start": "node dist/apps/api.js",
+    "typecheck": "tsc --noEmit && tsc -p dev",
+    "test": "vitest run --maxWorkers=4 --hookTimeout=60000",
+    "seed": "tsx src/seed/index.ts",
+    "migrate:phones": "tsx src/scripts/migrate-phones.ts",
+    "migrate:events": "tsx src/scripts/migrate-events.ts",
+    "fake-ai": "tsx dev/fake-ai/server.ts",
+    "e2e": "tsx src/scripts/e2e/run.ts"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "devDependencies": {
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/node": "^26.6.6",
+    "mongodb-memory-server": "^11.3.0",
+    "socket.io-client": "^4.8.4",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.0"
+  },
+  "dependencies": {
+    "@fastify/cors": "^11.4.1",
+    "bullmq": "^6.7.3",
+    "dotenv": "^18.0.10",
+    "fastify": "^5.12.8",
+    "ioredis": "^6.0.0",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.12.1",
+    "pino": "^10.4.0",
+    "socket.io": "^4.8.4",
+    "zod": "^4.6.7"
+  }
+}

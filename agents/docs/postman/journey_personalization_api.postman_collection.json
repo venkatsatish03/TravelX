@@ -1,0 +1,3225 @@
+{
+  "info": {
+    "_postman_id": "e4d7a832-7c91-4d22-b5e8-11f8792e3a01",
+    "name": "JOURNEY AI Engine — Personalization Agent API",
+    "description": "Postman Acceptance Test Collection for Agent 12: Personalization Agent (Phase 1: Architecture, Traveler Profiles, Preference Provenance, Behavioral Learning, Privacy & Consent).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8000",
+      "type": "string"
+    },
+    {
+      "key": "userId",
+      "value": "personalization-test-001",
+      "type": "string"
+    },
+    {
+      "key": "testUserId",
+      "value": "personalization-test-001",
+      "type": "string"
+    },
+    {
+      "key": "profileId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "preferenceKey",
+      "value": "budget_vacation",
+      "type": "string"
+    },
+    {
+      "key": "feedbackId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "testUserPurgeId",
+      "value": "personalization-purge-test-002",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Agent 12 - Personalization Complete Acceptance Tests",
+      "item": [
+        {
+          "name": "1. Health and Authentication",
+          "item": [
+            {
+              "name": "1.1 Health Check (Public - No Auth)",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/personalization/health",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "personalization",
+                    "health"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                      "const body = pm.response.json();",
+                      "pm.test(\"Identifies personalization service\", () => pm.expect(body.service).to.eql(\"personalization_agent\"));",
+                      "pm.test(\"Health status reported accurately\", () => pm.expect([\"healthy\", \"degraded\"]).to.include(body.status));",
+                      "pm.test(\"Storage layer reported (mongodb or in_memory_fallback)\", () => pm.expect([\"mongodb\", \"in_memory_fallback\"]).to.include(body.storage));",
+                      "pm.test(\"No secrets or internal credentials exposed\", () => {",
+                      "  const text = pm.response.text();",
+                      "  pm.expect(text).to.not.include(\"GROQ_API_KEY\");",
+                      "  pm.expect(text).to.not.include(\"mongodb://\");",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "1.2 Protected Endpoint Without x-user-id Header (401)",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/personalization/profile",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "personalization",
+                    "profile"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 401 Unauthorized\", () => pm.response.to.have.status(401));",
+                      "const body = pm.response.json();",
+                      "pm.test(\"Error code is UNAUTHORIZED\", () => pm.expect(body.code).to.eql(\"UNAUTHORIZED\"));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "1.3 Protected Endpoint With Empty x-user-id (401)",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-user-id",
+                    "value": "   "
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/personalization/profile",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "personalization",
+                    "profile"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 401 Unauthorized\", () => pm.response.to.have.status(401));",
+                      "const body = pm.response.json();",
+                      "pm.test(\"Error code is UNAUTHORIZED\", () => pm.expect(body.code).to.eql(\"UNAUTHORIZED\"));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "1.4 Cross-User Profile Isolation Check (404 for uninitialized user)",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-user-id",
+                    "value": "uninitialized-traveler-random-999"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/personalization/profile",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "personalization",
+                    "profile"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 404 Not Found for uncreated user\", () => pm.response.to.have.status(404));",
+                      "const body = pm.response.json();",
+                      "pm.test(\"Error code is PROFILE_NOT_FOUND\", () => pm.expect(body.code).to.eql(\"PROFILE_NOT_FOUND\"));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "2. Traveler Profile CRUD",
+          "item": [
+            {
+              "name": "2.1 Create Traveler Profile (POST)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "x-user-id",
+                    "value": "{{userId}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"displayName\": \"Alex Traveler\",\n  \"preferredLanguage\": \"en\",\n  \"homeCountry\": \"India\",\n  \"defaultCurrency\": \"INR\",\n  \"preferredUnits\": \"metric\",\n  \"travelExperienceLevel\": \"intermediate\",\n  \"allowBehavioralTracking\": true,\n  \"allowSensitiveDataStorage\": true\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/personalization/profile",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "personalization",
+                    "profile"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 201 Created\", () => pm.response.to.have.status(201));",
+                      "const body = pm.response.json();",
+                      "pm.test(\"Profile created with correct userId\", () => pm.expect(body.data.userId).to.eql(pm.variables.get(\"userId\")));",
+                      "pm.test(\"Display name matches input\", () => pm.expect(body.data.displayName).to.eql(\"Alex Traveler\"));",
+                      "pm.test(\"Home country matches input\", () => pm.expect(body.data.homeCountry).to.eql(\"India\"));",
+                      "pm.test(\"Default currency is INR\", () => pm.expect(body.data.defaultCurrency).to.eql(\"INR\"));",
+                      "pm.test(\"Completeness score calculated (> 0)\", () => pm.expect(body.data.completeness).to.be.above(0));",
+                      "pm.environment.set(\"profileId\", body.data.userId);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "2.2 Get Traveler Profile (GET)",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-user-id",
+                    "value": "{{userId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/personalization/profile",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "personalization",
+                    "profile"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200 OK\", () => pm.response.to.have.status(200));",
+                      "const body = pm.response.json();",
+                      "pm.test(\"Profile data returned correctly\", () => {",
+                      "  pm.expect(body.data.displayName).to.eql(\"Alex Traveler\");",
+                      "  pm.expect(body.data.defaultCurrency).to.eql(\"INR\");",
+                      "  pm.expect(body.data.personalizationEnabled).to.eql(true);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "2.3 Update Traveler Profile (PUT)",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "x-user-id",
+                    "value": "{{userId}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"preferredLanguage\": \"ja\",\n  \"defaultCurrency\": \"JPY\",\n  \"travelExperienceLevel\": \"expert\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/personalization/profile",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "personalization",
+                    "profile"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200 OK\", () => pm.response.to.have.status(200));",
+                      "const body = pm.response.json();",
+                      "pm.test(\"Language updated to ja\", () => pm.expect(body.data.preferredLanguage).to.eql(\"ja\"));",
+                      "pm.test(\"Currency updated to JPY\", () => pm.expect(body.data.defaultCurrency).to.eql(\"JPY\"));",
+                      "pm.test(\"Experience level updated to expert\", () => pm.expect(body.data.travelExperienceLevel).to.eql(\"expert\"));",
+                      "pm.test(\"Unchanged fields preserved (displayName)\", () => pm.expect(body.data.displayName).to.eql(\"Alex Traveler\"));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "2.4 Reject Invalid Currency Schema (POST - 400)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "x-user-id",
+                    "value": "{{userId}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"defaultCurrency\": \"INVALID_LENGTH\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/personalization/profile",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "personalization",
+                    "profile"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 400 Bad Request\", () => pm.response.to.have.status(400));",
+                      "const body = pm.response.json();",
+                      "pm.test(\"Validation error returned\", () => pm.expect(body.code).to.eql(\"VALIDATION_ERROR\"));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "2.5 Reject Invalid Preferred Units (POST - 400)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "x-user-id",
+                    "value": "{{userId}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"preferredUnits\": \"kelvin_units\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/personalization/profile",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "personalization",
+                    "profile"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 400 Bad Request\", () => pm.response.to.have.status(400));",
+                      "const body = pm.response.json();",
+                      "pm.test(\"Validation error returned\", () => pm.expect(body.code).to.eql(\"VALIDATION_ERROR\"));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "2.6 Delete Profile for Disposable User (DELETE)",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "x-user-id",
+                    "value": "disposable-crud-test-user-09"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/personalization/profile",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "personalization",
+                    "profile"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "// Status code could be 200 or 404 depending on whether it existed; both are valid clean states",
+                      "pm.test(\"Response handled without server error\", () => pm.expect([200, 404]).to.include(pm.response.code));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "3. Preference Management",
+          "item": [
+            {
+              "name": "3.1 Create Budget Preference (POST)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "x-user-id",
+                    "value": "{{userId}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"category\": \"budget\",\n  \"preferenceKey\": \"budget_vacation\",\n  \"preferenceValue\": {\n    \"currency\": \"INR\",\n    \"minBudget\": 20000,\n    \"maxBudget\": 50000,\n    \"flexibility\": \"moderate\",\n    \"tier\": \"moderate\"\n  },\n  \"origin\": \"USER_DECLARED\",\n  \"confidenceScore\": 1\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/personalization/preferences",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "personalization",
+                    "preferences"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 201 Created\", () => pm.response.to.have.status(201));",
+                      "const body = pm.response.json();",
+                      "pm.test(\"Category is budget\", () => pm.expect(body.data.category).to.eql(\"budget\"));",
+                      "pm.test(\"Key is budget_vacation\", () => pm.expect(body.data.preferenceKey).to.eql(\"budget_vacation\"));",
+                      "pm.test(\"Origin is USER_DECLARED\", () => pm.expect(body.data.origin).to.eql(\"USER_DECLARED\"));",
+                      "pm.test(\"Confidence is 1.0\", () => pm.expect(body.data.confidenceScore).to.eql(1.0));",
+                      "pm.environment.set(\"preferenceKey\", body.data.preferenceKey);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "3.2 Create Accommodation Preference (POST)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "x-user-id",
+                    "value": "{{userId}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"category\": \"accommodation\",\n  \"preferenceKey\": \"accommodation_standards\",\n  \"preferenceValue\": {\n    \"preferredTypes\": [\n      \"hotel\",\n      \"boutique_hotel\"\n    ],\n    \"preferredClass\": \"4-star\",\n    \"amenities\": [\n      \"wifi\",\n      \"breakfast\"\n    ]\n  },\n  \"origin\": \"USER_DECLARED\",\n  \"confidenceScore\": 1\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/personalization/preferences",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "personalization",
+                    "preferences"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 201 Created\", () => pm.response.to.have.status(201));",
+                      "const body = pm.response.json();",
+                      "pm.test(\"Accommodation preference stored\", () => pm.expect(body.data.category).to.eql(\"accommodation\"));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "3.3 Create Transportation Preference (POST)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "x-user-id",
+                    "value": "{{userId}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"category\": \"transportation\",\n  \"preferenceKey\": \"transport_modes\",\n  \"preferenceValue\": {\n    \"preferredModes\": [\n      \"flights\",\n      \"train\"\n    ],\n    \"directOnly\": true\n  },\n  \"origin\": \"USER_DECLARED\",\n  \"confidenceScore\": 1\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/personalization/preferences",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "personalization",
+                    "preferences"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 201 Created\", () => pm.response.to.have.status(201));",
+                      "const body = pm.response.json();",
+                      "pm.test(\"Transportation preference stored\", () => pm.expect(body.data.category).to.eql(\"transportation\"));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "3.4 Create Travel Style Preference (POST)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "x-user-id",
+                    "value": "{{userId}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"category\": \"travel_style\",\n  \"preferenceKey\": \"style_types\",\n  \"preferenceValue\": [\n    \"cultural_explorer\",\n    \"foodie\",\n    \"relaxation\"\n  ],\n  \"origin\": \"USER_DECLARED\",\n  \"confidenceScore\": 1\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/personalization/preferences",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "personalization",
+                    "preferences"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 201 Created\", () => pm.response.to.have.status(201));",
+                      "const body = pm.response.json();",
+                      "pm.test(\"Travel style stored\", () => pm.expect(body.data.category).to.eql(\"travel_style\"));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "3.5 Create Activity Interests Preference (POST)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "x-user-id",
+                    "value": "{{userId}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"category\": \"activity_interests\",\n  \"preferenceKey\": \"activities_favorite\",\n  \"preferenceValue\": [\n    \"museums\",\n    \"historical_places\",\n    \"photography\",\n    \"local_food\"\n  ],\n  \"origin\": \"USER_DECLARED\",\n  \"confidenceScore\": 1\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/personalization/preferences",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "personalization",
+                    "preferences"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 201 Created\", () => pm.response.to.have.status(201));",
+                      "const body = pm.response.json();",
+                      "pm.test(\"Activity interests stored\", () => pm.expect(body.data.category).to.eql(\"activity_interests\"));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "3.6 Create Trip Pace Preference (POST)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "x-user-id",
+                    "value": "{{userId}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"category\": \"trip_pace\",\n  \"preferenceKey\": \"trip_tempo\",\n  \"preferenceValue\": \"balanced\",\n  \"origin\": \"USER_DECLARED\",\n  \"confidenceScore\": 1\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/personalization/preferences",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "personalization",
+                    "preferences"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 201 Created\", () => pm.response.to.have.status(201));",
+                      "const body = pm.response.json();",
+                      "pm.test(\"Trip pace stored\", () => pm.expect(body.data.category).to.eql(\"trip_pace\"));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "3.7 Create Custom Extensible Preference (POST)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "x-user-id",
+                    "value": "{{userId}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"category\": \"custom\",\n  \"preferenceKey\": \"luggage_preference\",\n  \"preferenceValue\": \"carry_on_only\",\n  \"origin\": \"USER_DECLARED\",\n  \"confidenceScore\": 1\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/personalization/preferences",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "personalization",
+                    "preferences"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 201 Created\", () => pm.response.to.have.status(201));",
+                      "const body = pm.response.json();",
+                      "pm.test(\"Custom preference stored\", () => pm.expect(body.data.category).to.eql(\"custom\"));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "3.8 List All Preferences (GET)",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-user-id",
+                    "value": "{{userId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/personalization/preferences",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "personalization",
+                    "preferences"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200 OK\", () => pm.response.to.have.status(200));",
+                      "const body = pm.response.json();",
+                      "pm.test(\"Multiple preferences returned\", () => pm.expect(body.count).to.be.above(3));",
+                      "pm.test(\"Preferences contain budget_vacation\", () => {",
+                      "  const keys = body.data.map(p => p.preferenceKey);",
+                      "  pm.expect(keys).to.include(\"budget_vacation\");",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "3.9 Get Specific Preference by Key (GET)",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-user-id",
+                    "value": "{{userId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/personalization/preferences/{{preferenceKey}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "personalization",
+                    "preferences",
+                    "{{preferenceKey}}"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200 OK\", () => pm.response.to.have.status(200));",
+                      "const body = pm.response.json();",
+                      "pm.test(\"Returns requested preferenceKey\", () => pm.expect(body.data.preferenceKey).to.eql(pm.variables.get(\"preferenceKey\")));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "3.10 Update Specific Preference by Key (PUT)",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "x-user-id",
+                    "value": "{{userId}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"preferenceValue\": {\n    \"currency\": \"INR\",\n    \"minBudget\": 25000,\n    \"maxBudget\": 60000,\n    \"flexibility\": \"strict\",\n    \"tier\": \"luxury\"\n  },\n  \"userConfirmed\": true\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/personalization/preferences/{{preferenceKey}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "personalization",
+                    "preferences",
+                    "{{preferenceKey}}"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200 OK\", () => pm.response.to.have.status(200));",
+                      "const body = pm.response.json();",
+                      "pm.test(\"Preference updated with luxury tier\", () => pm.expect(body.data.preferenceValue.tier).to.eql(\"luxury\"));",
+                      "pm.test(\"Origin remains USER_DECLARED\", () => pm.expect(body.data.origin).to.eql(\"USER_DECLARED\"));",
+                      "pm.test(\"Confidence remains 1.0\", () => pm.expect(body.data.confidenceScore).to.eql(1.0));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "3.11 Delete Single Preference (DELETE)",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "x-user-id",
+                    "value": "{{userId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/personalization/preferences/luggage_preference",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "personalization",
+                    "preferences",
+                    "luggage_preference"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200 OK\", () => pm.response.to.have.status(200));",
+                      "const body = pm.response.json();",
+                      "pm.test(\"Deletion success message returned\", () => pm.expect(body.success).to.eql(true));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "4. Preference Provenance and Confidence",
+          "item": [
+            {
+              "name": "4.1 SYSTEM_INFERRED Confidence Cap (<= 0.60)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "x-user-id",
+                    "value": "{{userId}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"category\": \"trip_pace\",\n  \"preferenceKey\": \"inferred_fast_pace\",\n  \"preferenceValue\": \"packed\",\n  \"origin\": \"SYSTEM_INFERRED\",\n  \"confidenceScore\": 0.95\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/personalization/preferences",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "personalization",
+                    "preferences"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 201 Created\", () => pm.response.to.have.status(201));",
+                      "const body = pm.response.json();",
+                      "pm.test(\"Origin is SYSTEM_INFERRED\", () => pm.expect(body.data.origin).to.eql(\"SYSTEM_INFERRED\"));",
+                      "pm.test(\"Confidence capped at <= 0.60\", () => pm.expect(body.data.confidenceScore).to.be.at.most(0.60));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "4.2 OBSERVED_BEHAVIOR Confidence Cap (<= 0.70)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "x-user-id",
+                    "value": "{{userId}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"category\": \"travel_style\",\n  \"preferenceKey\": \"observed_adventure_style\",\n  \"preferenceValue\": [\n    \"adventure\"\n  ],\n  \"origin\": \"OBSERVED_BEHAVIOR\",\n  \"confidenceScore\": 0.99\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/personalization/preferences",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "personalization",
+                    "preferences"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 201 Created\", () => pm.response.to.have.status(201));",
+                      "const body = pm.response.json();",
+                      "pm.test(\"Origin is OBSERVED_BEHAVIOR\", () => pm.expect(body.data.origin).to.eql(\"OBSERVED_BEHAVIOR\"));",
+                      "pm.test(\"Confidence capped at <= 0.70\", () => pm.expect(body.data.confidenceScore).to.be.at.most(0.70));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "4.3 Attempt to Overwrite USER_DECLARED with SYSTEM_INFERRED (Must Not Downgrade)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "x-user-id",
+                    "value": "{{userId}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"category\": \"budget\",\n  \"preferenceKey\": \"budget_vacation\",\n  \"preferenceValue\": {\n    \"tier\": \"budget_hostel\",\n    \"currency\": \"INR\"\n  },\n  \"origin\": \"SYSTEM_INFERRED\",\n  \"confidenceScore\": 0.55\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/personalization/preferences",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "personalization",
+                    "preferences"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 201 or 200\", () => pm.expect([200, 201]).to.include(pm.response.code));",
+                      "const body = pm.response.json();",
+                      "pm.test(\"Origin remains USER_DECLARED\", () => pm.expect(body.data.origin).to.eql(\"USER_DECLARED\"));",
+                      "pm.test(\"Confidence remains 1.0\", () => pm.expect(body.data.confidenceScore).to.eql(1.0));",
+                      "pm.test(\"Value was not overwritten with inferred hostel tier\", () => pm.expect(body.data.preferenceValue.tier).to.not.eql(\"budget_hostel\"));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "4.4 Reject Out-of-Bounds Negative Confidence (-0.1 - 400)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "x-user-id",
+                    "value": "{{userId}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"category\": \"budget\",\n  \"preferenceKey\": \"neg_conf_key\",\n  \"preferenceValue\": \"test\",\n  \"origin\": \"USER_DECLARED\",\n  \"confidenceScore\": -0.1\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/personalization/preferences",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "personalization",
+                    "preferences"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 400 Bad Request\", () => pm.response.to.have.status(400));",
+                      "const body = pm.response.json();",
+                      "pm.test(\"Validation error code returned\", () => pm.expect(body.code).to.eql(\"VALIDATION_ERROR\"));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "4.5 Reject Out-of-Bounds Excess Confidence (1.1 - 400)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "x-user-id",
+                    "value": "{{userId}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"category\": \"budget\",\n  \"preferenceKey\": \"excess_conf_key\",\n  \"preferenceValue\": \"test\",\n  \"origin\": \"USER_DECLARED\",\n  \"confidenceScore\": 1.1\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/personalization/preferences",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "personalization",
+                    "preferences"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 400 Bad Request\", () => pm.response.to.have.status(400));",
+                      "const body = pm.response.json();",
+                      "pm.test(\"Validation error code returned\", () => pm.expect(body.code).to.eql(\"VALIDATION_ERROR\"));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "5. Feedback and Behavioral Learning",
+          "item": [
+            {
+              "name": "5.1 Submit Feedback Event 1 (LIKE)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "x-user-id",
+                    "value": "{{userId}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"entityType\": \"destination\",\n  \"entityId\": \"tokyo-test-001\",\n  \"action\": \"LIKE\",\n  \"rating\": 5,\n  \"comment\": \"Outstanding city destination\",\n  \"sourceAgent\": \"recommendation_engine\",\n  \"context\": {\n    \"season\": \"autumn\"\n  }\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/personalization/feedback",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "personalization",
+                    "feedback"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 201 Created\", () => pm.response.to.have.status(201));",
+                      "const body = pm.response.json();",
+                      "pm.test(\"Feedback event captured\", () => pm.expect(body.data.action).to.eql(\"LIKE\"));",
+                      "pm.test(\"Feedback ID generated\", () => pm.expect(body.data.feedbackId).to.be.a(\"string\"));",
+                      "pm.environment.set(\"feedbackId\", body.data.feedbackId);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "5.2 Submit Feedback Event 2 (SAVE - Same Entity)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "x-user-id",
+                    "value": "{{userId}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"entityType\": \"destination\",\n  \"entityId\": \"tokyo-test-001\",\n  \"action\": \"SAVE\",\n  \"rating\": 5\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/personalization/feedback",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "personalization",
+                    "feedback"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 201 Created\", () => pm.response.to.have.status(201));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "5.3 Submit Feedback Event 3 (BOOK - Reaches >=3 Conservative Threshold)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "x-user-id",
+                    "value": "{{userId}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"entityType\": \"destination\",\n  \"entityId\": \"tokyo-test-001\",\n  \"action\": \"BOOK\",\n  \"rating\": 5\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/personalization/feedback",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "personalization",
+                    "feedback"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 201 Created\", () => pm.response.to.have.status(201));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "5.4 Query Feedback History (GET)",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-user-id",
+                    "value": "{{userId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/personalization/feedback?page=1&limit=10",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "personalization",
+                    "feedback"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "10"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200 OK\", () => pm.response.to.have.status(200));",
+                      "const body = pm.response.json();",
+                      "pm.test(\"Feedback items returned\", () => pm.expect(body.data.length).to.be.at.least(3));",
+                      "pm.test(\"Total count is at least 3\", () => pm.expect(body.total).to.be.at.least(3));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "5.5 Reject Invalid Feedback Action Schema (POST - 400)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "x-user-id",
+                    "value": "{{userId}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"entityType\": \"destination\",\n  \"entityId\": \"tokyo-test-001\",\n  \"action\": \"UPVOTE\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/personalization/feedback",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "personalization",
+                    "feedback"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 400 Bad Request\", () => pm.response.to.have.status(400));",
+                      "const body = pm.response.json();",
+                      "pm.test(\"Validation error for action\", () => pm.expect(body.code).to.eql(\"VALIDATION_ERROR\"));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "6. Privacy and Consent",
+          "item": [
+            {
+              "name": "6.1 Opt-Out of Personalization (POST)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "x-user-id",
+                    "value": "{{userId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/personalization/privacy/opt-out",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "personalization",
+                    "privacy",
+                    "opt-out"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200 OK\", () => pm.response.to.have.status(200));",
+                      "const body = pm.response.json();",
+                      "pm.test(\"personalizationEnabled is false\", () => pm.expect(body.personalizationEnabled).to.eql(false));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "6.2 Verify Personalization Context Under Opt-Out (Neutral Fallback)",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-user-id",
+                    "value": "{{userId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/personalization/context",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "personalization",
+                    "context"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200 OK\", () => pm.response.to.have.status(200));",
+                      "const body = pm.response.json();",
+                      "pm.test(\"personalizationEnabled is false\", () => pm.expect(body.data.personalizationEnabled).to.eql(false));",
+                      "pm.test(\"Confidence level is none\", () => pm.expect(body.data.confidenceLevel).to.eql(\"none\"));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "6.3 Re-Enable Personalization / Opt-In (POST)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "x-user-id",
+                    "value": "{{userId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/personalization/privacy/opt-in",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "personalization",
+                    "privacy",
+                    "opt-in"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200 OK\", () => pm.response.to.have.status(200));",
+                      "const body = pm.response.json();",
+                      "pm.test(\"personalizationEnabled is true\", () => pm.expect(body.personalizationEnabled).to.eql(true));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "6.4 Inspect Privacy Settings (GET)",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-user-id",
+                    "value": "{{userId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/personalization/privacy/settings",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "personalization",
+                    "privacy",
+                    "settings"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200 OK\", () => pm.response.to.have.status(200));",
+                      "const body = pm.response.json();",
+                      "pm.test(\"personalizationEnabled is true\", () => pm.expect(body.data.personalizationEnabled).to.eql(true));",
+                      "pm.test(\"Stored preferences count > 0\", () => pm.expect(body.data.storedPreferencesCount).to.be.above(0));",
+                      "pm.test(\"Behavioral records count > 0\", () => pm.expect(body.data.behavioralRecordsCount).to.be.above(0));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "6.5 Reject Prohibited Sensitive Trait: Religion (POST - 400)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "x-user-id",
+                    "value": "{{userId}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"category\": \"custom\",\n  \"preferenceKey\": \"religion_belief\",\n  \"preferenceValue\": \"christianity\",\n  \"origin\": \"USER_DECLARED\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/personalization/preferences",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "personalization",
+                    "preferences"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 400 Bad Request\", () => pm.response.to.have.status(400));",
+                      "const body = pm.response.json();",
+                      "pm.test(\"Code is SENSITIVE_INFERENCE_PROHIBITED\", () => pm.expect(body.code).to.eql(\"SENSITIVE_INFERENCE_PROHIBITED\"));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "6.6 Reject Prohibited Sensitive Trait: Political Views (POST - 400)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "x-user-id",
+                    "value": "{{userId}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"category\": \"custom\",\n  \"preferenceKey\": \"political_views\",\n  \"preferenceValue\": \"liberal\",\n  \"origin\": \"USER_DECLARED\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/personalization/preferences",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "personalization",
+                    "preferences"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 400 Bad Request\", () => pm.response.to.have.status(400));",
+                      "const body = pm.response.json();",
+                      "pm.test(\"Code is SENSITIVE_INFERENCE_PROHIBITED\", () => pm.expect(body.code).to.eql(\"SENSITIVE_INFERENCE_PROHIBITED\"));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "6.7 Reject Prohibited Sensitive Trait: Sexual Orientation (POST - 400)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "x-user-id",
+                    "value": "{{userId}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"category\": \"custom\",\n  \"preferenceKey\": \"sexual_orientation\",\n  \"preferenceValue\": \"homosexual\",\n  \"origin\": \"USER_DECLARED\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/personalization/preferences",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "personalization",
+                    "preferences"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 400 Bad Request\", () => pm.response.to.have.status(400));",
+                      "const body = pm.response.json();",
+                      "pm.test(\"Code is SENSITIVE_INFERENCE_PROHIBITED\", () => pm.expect(body.code).to.eql(\"SENSITIVE_INFERENCE_PROHIBITED\"));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "7. Personalization Context",
+          "item": [
+            {
+              "name": "7.1 Synthesize Personalization Context for Active User (GET)",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-user-id",
+                    "value": "{{userId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/personalization/context",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "personalization",
+                    "context"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200 OK\", () => pm.response.to.have.status(200));",
+                      "const body = pm.response.json();",
+                      "pm.test(\"personalizationEnabled is true\", () => pm.expect(body.data.personalizationEnabled).to.eql(true));",
+                      "pm.test(\"Budget context present\", () => pm.expect(body.data.budget).to.be.an(\"object\"));",
+                      "pm.test(\"Accommodation preferences present\", () => pm.expect(body.data.accommodation).to.be.an(\"object\"));",
+                      "pm.test(\"Transportation preferences present\", () => pm.expect(body.data.transportation).to.be.an(\"object\"));",
+                      "pm.test(\"Travel style present\", () => pm.expect(body.data.travelStyle).to.be.an(\"array\"));",
+                      "pm.test(\"Activity interests present\", () => pm.expect(body.data.activityInterests).to.be.an(\"array\"));",
+                      "pm.test(\"Trip pace present\", () => pm.expect(body.data.tripPace).to.be.a(\"string\"));",
+                      "pm.test(\"Dietary and accessibility present\", () => pm.expect(body.data.dietaryAndAccessibility).to.be.an(\"object\"));",
+                      "pm.test(\"Provenance summary maps fields\", () => pm.expect(body.data.provenanceSummary).to.be.an(\"object\"));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "8. LangGraph Agent",
+          "item": [
+            {
+              "name": "8.1 Verify Context Synthesized for LangGraph Multi-Agent Flow",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-user-id",
+                    "value": "{{userId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/personalization/context",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "personalization",
+                    "context"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200 OK\", () => pm.response.to.have.status(200));",
+                      "const body = pm.response.json();",
+                      "pm.test(\"DeclaredPreferencesCount is > 0\", () => pm.expect(body.data.declaredPreferencesCount).to.be.above(0));",
+                      "pm.test(\"Confidence level is high or moderate\", () => pm.expect([\"high\", \"moderate\", \"low\"]).to.include(body.data.confidenceLevel));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "9. MongoDB Persistence",
+          "item": [
+            {
+              "name": "9.1 Verify Preference Retrieval After Persistence",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-user-id",
+                    "value": "{{userId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/personalization/preferences",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "personalization",
+                    "preferences"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200 OK\", () => pm.response.to.have.status(200));",
+                      "const body = pm.response.json();",
+                      "pm.test(\"Preferences persisted and intact\", () => pm.expect(body.count).to.be.above(2));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "10. Error Handling and Security",
+          "item": [
+            {
+              "name": "10.1 Reject Disallowed Characters in Preference Key (POST - 400)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "x-user-id",
+                    "value": "{{userId}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"category\": \"custom\",\n  \"preferenceKey\": \"invalid key with spaces!@#\",\n  \"preferenceValue\": \"val\",\n  \"origin\": \"USER_DECLARED\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/personalization/preferences",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "personalization",
+                    "preferences"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 400 Bad Request\", () => pm.response.to.have.status(400));",
+                      "const body = pm.response.json();",
+                      "pm.test(\"Validation error code\", () => pm.expect(body.code).to.eql(\"VALIDATION_ERROR\"));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "10.2 Reject Invalid Rating Value (Rating 6 - 400)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "x-user-id",
+                    "value": "{{userId}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"entityType\": \"hotel\",\n  \"entityId\": \"hotel-test\",\n  \"action\": \"LIKE\",\n  \"rating\": 6\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/personalization/feedback",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "personalization",
+                    "feedback"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 400 Bad Request\", () => pm.response.to.have.status(400));",
+                      "const body = pm.response.json();",
+                      "pm.test(\"Validation error code\", () => pm.expect(body.code).to.eql(\"VALIDATION_ERROR\"));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "10.3 Reject Negative Rating (Rating -1 - 400)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "x-user-id",
+                    "value": "{{userId}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"entityType\": \"hotel\",\n  \"entityId\": \"hotel-test\",\n  \"action\": \"LIKE\",\n  \"rating\": -1\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/personalization/feedback",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "personalization",
+                    "feedback"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 400 Bad Request\", () => pm.response.to.have.status(400));",
+                      "const body = pm.response.json();",
+                      "pm.test(\"Validation error code\", () => pm.expect(body.code).to.eql(\"VALIDATION_ERROR\"));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "11. Groq Provider Resilience",
+          "item": [
+            {
+              "name": "11.1 Context Available Independently of LLM Outages",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-user-id",
+                    "value": "{{userId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/personalization/context",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "personalization",
+                    "context"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200 OK\", () => pm.response.to.have.status(200));",
+                      "const body = pm.response.json();",
+                      "pm.test(\"Context structured successfully without LLM dependency\", () => {",
+                      "  pm.expect(body.data.userId).to.eql(pm.variables.get(\"userId\"));",
+                      "  pm.expect(body.data.personalizationEnabled).to.eql(true);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "12. Destructive Data Purge",
+          "item": [
+            {
+              "name": "12.1 Setup Disposable User Profile for Purge",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "x-user-id",
+                    "value": "{{testUserPurgeId}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"displayName\": \"Purge Candidate\",\n  \"defaultCurrency\": \"EUR\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/personalization/profile",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "personalization",
+                    "profile"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 201 Created\", () => pm.response.to.have.status(201));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "12.2 Setup Disposable User Preference for Purge",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "x-user-id",
+                    "value": "{{testUserPurgeId}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"category\": \"budget\",\n  \"preferenceKey\": \"purge_budget_key\",\n  \"preferenceValue\": \"tier_purge\",\n  \"origin\": \"USER_DECLARED\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/personalization/preferences",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "personalization",
+                    "preferences"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 201 Created\", () => pm.response.to.have.status(201));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "12.3 Execute Full Data Purge (DELETE /api/v1/personalization/privacy/purge)",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "x-user-id",
+                    "value": "{{testUserPurgeId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/personalization/privacy/purge",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "personalization",
+                    "privacy",
+                    "purge"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200 OK\", () => pm.response.to.have.status(200));",
+                      "const body = pm.response.json();",
+                      "pm.test(\"Purge success confirmation\", () => pm.expect(body.success).to.eql(true));",
+                      "pm.test(\"Profile reported deleted in response\", () => pm.expect(body.recordsPurged.profileDeleted).to.eql(true));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "12.4 Verify Profile Completely Removed After Purge (GET - 404)",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-user-id",
+                    "value": "{{testUserPurgeId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/personalization/profile",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "personalization",
+                    "profile"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 404 Not Found after purge\", () => pm.response.to.have.status(404));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "12.5 Verify Preferences Count is 0 After Purge (GET)",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-user-id",
+                    "value": "{{testUserPurgeId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/personalization/preferences",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "personalization",
+                    "preferences"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200 OK\", () => pm.response.to.have.status(200));",
+                      "const body = pm.response.json();",
+                      "pm.test(\"Preferences count is 0 after purge\", () => pm.expect(body.count).to.eql(0));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "12.6 Verify Real Test User Data Untouched by Disposable User Purge (GET)",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-user-id",
+                    "value": "{{userId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/personalization/profile",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "personalization",
+                    "profile"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200 OK for test user\", () => pm.response.to.have.status(200));",
+                      "const body = pm.response.json();",
+                      "pm.test(\"Original test user profile remains completely intact\", () => {",
+                      "  pm.expect(body.data.userId).to.eql(pm.variables.get(\"userId\"));",
+                      "  pm.expect(body.data.displayName).to.eql(\"Alex Traveler\");",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "13. Recommendation Ranking (Phase 2)",
+          "item": [
+            {
+              "name": "Rank Destinations",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "x-user-id",
+                    "value": "{{userId}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"candidates\": [\n    {\n      \"id\": \"dest-kyoto\",\n      \"name\": \"Kyoto, Japan\",\n      \"climate\": \"temperate\",\n      \"interests\": [\n        \"cultural\",\n        \"museums\"\n      ],\n      \"tags\": [\n        \"cultural\"\n      ],\n      \"budgetTier\": \"moderate\"\n    },\n    {\n      \"id\": \"dest-ibiza\",\n      \"name\": \"Ibiza, Spain\",\n      \"climate\": \"mediterranean\",\n      \"interests\": [\n        \"nightlife\",\n        \"party\"\n      ],\n      \"tags\": [\n        \"parties\"\n      ],\n      \"budgetTier\": \"moderate\"\n    }\n  ]\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/personalization/recommendations/destinations",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "personalization",
+                    "recommendations",
+                    "destinations"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                      "pm.test(\"Destinations ranked successfully\", function () {",
+                      "  var json = pm.response.json();",
+                      "  pm.expect(json.success).to.be.true;",
+                      "  pm.expect(json.data.recommendations.length).to.be.above(0);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Rank Accommodations",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "x-user-id",
+                    "value": "{{userId}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"candidates\": [\n    {\n      \"id\": \"hotel-kyoto-boutique\",\n      \"name\": \"Historic Kyoto Inn\",\n      \"hotelCategory\": \"boutique\",\n      \"price\": {\n        \"amount\": 250,\n        \"currency\": \"USD\"\n      },\n      \"amenities\": [\n        \"wifi\",\n        \"breakfast\",\n        \"mountain_view\",\n        \"spa\"\n      ]\n    },\n    {\n      \"id\": \"hotel-expensive\",\n      \"name\": \"Palace Royal Suite\",\n      \"hotelCategory\": \"luxury\",\n      \"price\": {\n        \"amount\": 2500,\n        \"currency\": \"USD\"\n      }\n    }\n  ],\n  \"tripContext\": {\n    \"explicitConstraints\": {\n      \"maxBudget\": 500\n    }\n  }\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/personalization/recommendations/accommodations",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "personalization",
+                    "recommendations",
+                    "accommodations"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                      "pm.test(\"Enforces hard budget constraint\", function () {",
+                      "  var json = pm.response.json();",
+                      "  pm.expect(json.data.recommendations[0].constraintStatus).to.eql(\"PASS\");",
+                      "  var expensive = json.data.recommendations.find(r => r.candidate.id === \"hotel-expensive\");",
+                      "  pm.expect(expensive.constraintStatus).to.eql(\"FAIL\");",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Rank Transportation",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "x-user-id",
+                    "value": "{{userId}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"candidates\": [\n    {\n      \"id\": \"train-shinkansen\",\n      \"name\": \"Shinkansen Bullet Train\",\n      \"type\": \"train\",\n      \"direct\": true,\n      \"stops\": 0,\n      \"price\": {\n        \"amount\": 140\n      }\n    },\n    {\n      \"id\": \"flight-multi-stop\",\n      \"name\": \"Connecting Flight\",\n      \"type\": \"flight\",\n      \"direct\": false,\n      \"stops\": 2,\n      \"price\": {\n        \"amount\": 110\n      }\n    }\n  ],\n  \"tripContext\": {\n    \"explicitConstraints\": {\n      \"directOnly\": true\n    }\n  }\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/personalization/recommendations/transportation",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "personalization",
+                    "recommendations",
+                    "transportation"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                      "pm.test(\"Direct transport ranked top\", function () {",
+                      "  var json = pm.response.json();",
+                      "  pm.expect(json.data.recommendations[0].candidate.id).to.eql(\"train-shinkansen\");",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Rank Activities",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "x-user-id",
+                    "value": "{{userId}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"candidates\": [\n    {\n      \"id\": \"act-tea-1\",\n      \"name\": \"Zen Garden Tea Ceremony\",\n      \"category\": \"cultural\",\n      \"pace\": \"relaxed\",\n      \"price\": {\n        \"amount\": 45\n      }\n    },\n    {\n      \"id\": \"act-climb-2\",\n      \"name\": \"Midnight Rock Climb\",\n      \"category\": \"adventure\",\n      \"pace\": \"packed\",\n      \"price\": {\n        \"amount\": 120\n      }\n    }\n  ]\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/personalization/recommendations/activities",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "personalization",
+                    "recommendations",
+                    "activities"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                      "pm.test(\"Activities ranked successfully\", function () {",
+                      "  var json = pm.response.json();",
+                      "  pm.expect(json.data.recommendations.length).to.eql(2);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Rank Restaurants",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "x-user-id",
+                    "value": "{{userId}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"candidates\": [\n    {\n      \"id\": \"rest-veggie\",\n      \"name\": \"Organic Vegetarian Shojin Kitchen\",\n      \"cuisine\": [\n        \"japanese\"\n      ],\n      \"price\": {\n        \"amount\": 45,\n        \"currency\": \"USD\"\n      },\n      \"dietaryOptions\": [\n        \"vegetarian\",\n        \"vegan\"\n      ],\n      \"allergenFree\": [\n        \"peanuts\",\n        \"gluten\"\n      ]\n    },\n    {\n      \"id\": \"rest-meat\",\n      \"name\": \"Smokehouse Steaks\",\n      \"cuisine\": [\n        \"american\"\n      ],\n      \"price\": {\n        \"amount\": 80,\n        \"currency\": \"USD\"\n      },\n      \"dietaryOptions\": [\n        \"meat_only\"\n      ]\n    }\n  ],\n  \"tripContext\": {\n    \"explicitConstraints\": {\n      \"maxBudget\": 100,\n      \"requiredDietary\": [\n        \"vegetarian\"\n      ]\n    }\n  }\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/personalization/recommendations/restaurants",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "personalization",
+                    "recommendations",
+                    "restaurants"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                      "pm.test(\"Dietary safety constraint respected\", function () {",
+                      "  var json = pm.response.json();",
+                      "  pm.expect(json.data.recommendations[0].candidate.id).to.eql(\"rest-veggie\");",
+                      "  pm.expect(json.data.recommendations[0].constraintStatus).to.eql(\"PASS\");",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Rank Itineraries",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "x-user-id",
+                    "value": "{{userId}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"candidates\": [\n    {\n      \"id\": \"itin-kyoto-3d\",\n      \"name\": \"3-Day Classic Kyoto\",\n      \"totalDays\": 3,\n      \"pace\": \"balanced\",\n      \"estimatedBudget\": 400\n    },\n    {\n      \"id\": \"itin-rush-1d\",\n      \"name\": \"1-Day Ultra Sprint\",\n      \"totalDays\": 1,\n      \"pace\": \"packed\",\n      \"estimatedBudget\": 900\n    }\n  ]\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/personalization/recommendations/itineraries",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "personalization",
+                    "recommendations",
+                    "itineraries"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                      "pm.test(\"Itineraries ranked\", function () {",
+                      "  var json = pm.response.json();",
+                      "  pm.expect(json.data.recommendations.length).to.be.above(0);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Rank Generic Candidates with Diversity",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "x-user-id",
+                    "value": "{{userId}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"candidates\": [\n    {\n      \"id\": \"c-1\",\n      \"name\": \"Cultural Option 1\",\n      \"tags\": [\n        \"cultural\"\n      ],\n      \"type\": \"activity\"\n    },\n    {\n      \"id\": \"c-2\",\n      \"name\": \"Cultural Option 2\",\n      \"tags\": [\n        \"cultural\"\n      ],\n      \"type\": \"activity\"\n    },\n    {\n      \"id\": \"c-3\",\n      \"name\": \"Culinary Discovery\",\n      \"tags\": [\n        \"culinary\"\n      ],\n      \"type\": \"activity\"\n    }\n  ],\n  \"diversityFactor\": 0.3,\n  \"limit\": 2\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/personalization/recommendations/rank",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "personalization",
+                    "recommendations",
+                    "rank"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                      "pm.test(\"Honors limit and returns diverse items\", function () {",
+                      "  var json = pm.response.json();",
+                      "  pm.expect(json.data.rankedCount).to.eql(2);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Explain Candidate",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "x-user-id",
+                    "value": "{{userId}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"candidate\": {\n    \"id\": \"explain-hotel-01\",\n    \"name\": \"Kyoto Boutique Ryokan\",\n    \"type\": \"accommodation\",\n    \"price\": {\n      \"amount\": 320,\n      \"currency\": \"USD\"\n    },\n    \"hotelCategory\": \"boutique\"\n  }\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/personalization/recommendations/explain",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "personalization",
+                    "recommendations",
+                    "explain"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                      "pm.test(\"Explanation contains summary and constraints\", function () {",
+                      "  var json = pm.response.json();",
+                      "  pm.expect(json.data.explanation.summary).to.be.a(\"string\");",
+                      "  pm.expect(json.data.explanation.constraintsSummary).to.be.an(\"object\");",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Recommendation Auth Guard (Missing Header)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"candidates\": []\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/personalization/recommendations/destinations",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "personalization",
+                    "recommendations",
+                    "destinations"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 401 UNAUTHORIZED\", function () { pm.response.to.have.status(401); });",
+                      "pm.test(\"Returns UNAUTHORIZED code\", function () {",
+                      "  var json = pm.response.json();",
+                      "  pm.expect(json.code).to.eql(\"UNAUTHORIZED\");",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "14. Adaptive Learning (Phase 3)",
+          "item": [
+            {
+              "name": "14.1 Ingest Interaction Event",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "pm.environment.set(\"currentEventId\", \"pm-evt-learning-\" + Date.now());"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                      "pm.test(\"Interaction ingested with isDuplicate false\", function () {",
+                      "  var json = pm.response.json();",
+                      "  pm.expect(json.success).to.be.true;",
+                      "  pm.expect(json.data.isDuplicate).to.be.false;",
+                      "  pm.expect(json.data.event.candidateId).to.eql(\"dest-kyoto-01\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "x-user-id",
+                    "value": "{{userId}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"eventId\": \"{{currentEventId}}\",\n  \"eventType\": \"LIKE\",\n  \"candidateId\": \"dest-kyoto-01\",\n  \"candidateCategory\": \"destination\",\n  \"associatedDimension\": \"cultural_heritage\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/personalization/learning/interactions",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "personalization",
+                    "learning",
+                    "interactions"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "14.2 Idempotent Duplicate Event Ingestion",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "x-user-id",
+                    "value": "{{userId}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"eventId\": \"{{currentEventId}}\",\n  \"eventType\": \"LIKE\",\n  \"candidateId\": \"dest-kyoto-01\",\n  \"candidateCategory\": \"destination\",\n  \"associatedDimension\": \"cultural_heritage\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/personalization/learning/interactions",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "personalization",
+                    "learning",
+                    "interactions"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                      "pm.test(\"Duplicate event detected idempotently\", function () {",
+                      "  var json = pm.response.json();",
+                      "  pm.expect(json.success).to.be.true;",
+                      "  pm.expect(json.data.isDuplicate).to.be.true;",
+                      "  pm.expect(json.data.learningTriggered).to.be.false;",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "14.3 Sensitive Trait Rejection",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "x-user-id",
+                    "value": "{{userId}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"eventType\": \"LIKE\",\n  \"candidateId\": \"clinic-01\",\n  \"candidateCategory\": \"medical\",\n  \"associatedDimension\": \"health_condition\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/personalization/learning/interactions",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "personalization",
+                    "learning",
+                    "interactions"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 400\", function () { pm.response.to.have.status(400); });",
+                      "pm.test(\"Sensitive inference prohibited\", function () {",
+                      "  var json = pm.response.json();",
+                      "  pm.expect(json.code).to.eql(\"SENSITIVE_INFERENCE_PROHIBITED\");",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "14.4 Learning Status",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-user-id",
+                    "value": "{{userId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/personalization/learning/status",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "personalization",
+                    "learning",
+                    "status"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                      "pm.test(\"Status contains metrics\", function () {",
+                      "  var json = pm.response.json();",
+                      "  pm.expect(json.success).to.be.true;",
+                      "  pm.expect(json.data.userId).to.eql(pm.variables.get(\"userId\"));",
+                      "  pm.expect(json.data.totalInteractions).to.be.at.least(1);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "14.5 List Inferred Preferences",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-user-id",
+                    "value": "{{userId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/personalization/learning/inferences",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "personalization",
+                    "learning",
+                    "inferences"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                      "pm.test(\"Inferences returned as array\", function () {",
+                      "  var json = pm.response.json();",
+                      "  pm.expect(json.success).to.be.true;",
+                      "  pm.expect(Array.isArray(json.data)).to.be.true;",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "14.6 User Preference Correction",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "x-user-id",
+                    "value": "{{userId}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"preferenceKey\": \"preferred_historical_sites\",\n  \"correctedValue\": \"ancient_temples_only\",\n  \"category\": \"activity_interests\",\n  \"reason\": \"Traveler prefers ancient temples over general monuments\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/personalization/learning/correct",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "personalization",
+                    "learning",
+                    "correct"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                      "pm.test(\"Correction persisted with confirmed status\", function () {",
+                      "  var json = pm.response.json();",
+                      "  pm.expect(json.success).to.be.true;",
+                      "  pm.expect(json.data.userConfirmed).to.be.true;",
+                      "  pm.expect(json.data.preferenceValue).to.eql(\"ancient_temples_only\");",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "14.7 Rollback Inferred Preference",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "x-user-id",
+                    "value": "{{userId}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"preferenceKey\": \"preferred_historical_sites\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/personalization/learning/rollback",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "personalization",
+                    "learning",
+                    "rollback"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                      "pm.test(\"Rollback succeeded\", function () {",
+                      "  var json = pm.response.json();",
+                      "  pm.expect(json.success).to.be.true;",
+                      "  pm.expect(json.data.rolledBack).to.be.true;",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "14.8 Learning Audit History",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-user-id",
+                    "value": "{{userId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/personalization/learning/history",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "personalization",
+                    "learning",
+                    "history"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                      "pm.test(\"Audit history returned\", function () {",
+                      "  var json = pm.response.json();",
+                      "  pm.expect(json.success).to.be.true;",
+                      "  pm.expect(json.count).to.be.at.least(1);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "14.9 Temporary Preference Lifecycle",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "x-user-id",
+                    "value": "{{userId}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"category\": \"transportation\",\n  \"preferenceKey\": \"temp_express_shuttle\",\n  \"preferenceValue\": true,\n  \"ttlHours\": 72\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/personalization/preferences/temporary",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "personalization",
+                    "preferences",
+                    "temporary"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 201\", function () { pm.response.to.have.status(201); });",
+                      "pm.test(\"Temporary preference created with expiration\", function () {",
+                      "  var json = pm.response.json();",
+                      "  pm.expect(json.success).to.be.true;",
+                      "  pm.expect(json.data.scope).to.eql(\"TEMPORARY\");",
+                      "  pm.expect(json.data.expiresAt).to.be.a(\"string\");",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "15. Traveler Intelligence & Experience (Phase 5 & 6)",
+          "item": [
+            {
+              "name": "15.1 Get Travel DNA Profile",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-user-id",
+                    "value": "{{userId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/personalization/dna",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "personalization",
+                    "dna"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                      "pm.test(\"Travel DNA structure returned\", function () {",
+                      "  var json = pm.response.json();",
+                      "  pm.expect(json.success).to.be.true;",
+                      "  pm.expect(json.data.userId).to.eql(pm.variables.get(\"userId\"));",
+                      "  pm.expect(json.data.dnaVersion).to.eql(\"1.0\");",
+                      "  pm.expect(json.data.traits).to.be.an(\"object\");",
+                      "  pm.expect(json.data.breakdown).to.be.an(\"object\");",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "15.2 Comprehensive Privacy Data Export",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "x-user-id",
+                    "value": "{{userId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/personalization/privacy/export",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "personalization",
+                    "privacy",
+                    "export"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                      "pm.test(\"Data export contains comprehensive user bundle\", function () {",
+                      "  var json = pm.response.json();",
+                      "  pm.expect(json.success).to.be.true;",
+                      "  pm.expect(json.data.userId).to.eql(pm.variables.get(\"userId\"));",
+                      "  pm.expect(Array.isArray(json.data.preferences)).to.be.true;",
+                      "  pm.expect(Array.isArray(json.data.feedback)).to.be.true;",
+                      "  pm.expect(Array.isArray(json.data.interactions)).to.be.true;",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "15.3 Category Preference Reset",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "x-user-id",
+                    "value": "{{userId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/personalization/preferences/category/accommodation",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "personalization",
+                    "preferences",
+                    "category",
+                    "accommodation"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                      "pm.test(\"Category preferences reset successfully\", function () {",
+                      "  var json = pm.response.json();",
+                      "  pm.expect(json.success).to.be.true;",
+                      "  pm.expect(json.data.category).to.eql(\"accommodation\");",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "provider": "railradar",
+  "key": [
+    "between",
+    "TSBL",
+    "TSNM",
+    "@D+1@"
+  ],
+  "value": [
+    {
+      "train": {
+        "number": "90590",
+        "name": "Test Superfast Express",
+        "type": "Superfast Express"
+      },
+      "from": {
+        "code": "TSBL",
+        "name": "Bengaluru Central",
+        "departure": "18:30",
+        "day": 1
+      },
+      "to": {
+        "code": "TSNM",
+        "name": "Navi Mumbai Central",
+        "arrival": "12:59",
+        "day": 2
+      },
+      "distance": 998
+    },
+    {
+      "train": {
+        "number": "90591",
+        "name": "Test Mail Express",
+        "type": "Mail/Express"
+      },
+      "from": {
+        "code": "TSBL",
+        "name": "Bengaluru Central",
+        "departure": "21:15",
+        "day": 1
+      },
+      "to": {
+        "code": "TSNM",
+        "name": "Navi Mumbai Central",
+        "arrival": "15:44",
+        "day": 2
+      },
+      "distance": 998
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+[
+  {
+    "budgetId": "bdg_nizampet_chennai_01",
+    "tripId": "trp_nizampet_chennai_visa_01",
+    "userId": "usr_test_nizampet_01",
+    "baseCurrency": "INR",
+    "totalBudgetLimit": 15000,
+    "categoryAllocations": {
+      "TRANSIT_INTERCITY": 6000,
+      "ACCOMMODATION": 5000,
+      "FOOD_DINING": 2500,
+      "TRANSIT_LOCAL_CAB_AUTO": 1000,
+      "MISCELLANEOUS": 500
+    },
+    "alertThresholds": {
+      "warningPercent": 80,
+      "criticalPercent": 100
+    }
+  },
+  {
+    "budgetId": "bdg_blr_goa_02",
+    "tripId": "trp_blr_goa_vacation_02",
+    "userId": "usr_test_family_02",
+    "baseCurrency": "INR",
+    "totalBudgetLimit": 40000,
+    "categoryAllocations": {
+      "TRANSIT_INTERCITY": 12000,
+      "ACCOMMODATION": 18000,
+      "FOOD_DINING": 7000,
+      "ACTIVITIES_ADMISSION": 3000
+    },
+    "alertThresholds": {
+      "warningPercent": 80,
+      "criticalPercent": 100
+    }
+  }
+]
+

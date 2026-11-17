@@ -1,0 +1,137 @@
+[
+  {
+    "destinationId": "dst_chennai_in",
+    "name": "Chennai",
+    "stateOrProvince": "Tamil Nadu",
+    "country": "India",
+    "countryCode": "IN",
+    "coordinates": [80.2707, 13.0827],
+    "overview": "Major coastal cultural and commercial hub in South India, hosting major diplomatic and visa centers.",
+    "seasonality": {
+      "peakMonths": [11, 12, 1, 2],
+      "moderateMonths": [3, 9, 10],
+      "offMonths": [4, 5, 6, 7, 8]
+    },
+    "climateNormals": [
+      { "month": 11, "avgTempC": 26, "minTempC": 22, "maxTempC": 30, "rainfallMm": 350 },
+      { "month": 12, "avgTempC": 25, "minTempC": 21, "maxTempC": 29, "rainfallMm": 140 }
+    ],
+    "costBand": {
+      "dailyBudgetInr": 1500,
+      "dailyMidRangeInr": 4000,
+      "dailyLuxuryInr": 10000
+    },
+    "accessibilityRating": 4,
+    "advisoryLevel": "LEVEL_1_NORMAL",
+    "advisorySummary": "Standard urban precautions apply.",
+    "tags": ["METROPOLIS", "COASTAL", "DIPLOMATIC", "TRANSIT_HUB", "HERITAGE"]
+  },
+  {
+    "destinationId": "dst_goa_in",
+    "name": "Goa",
+    "stateOrProvince": "Goa",
+    "country": "India",
+    "countryCode": "IN",
+    "coordinates": [73.8567, 15.2993],
+    "overview": "Renowned coastal destination known for beaches, Portuguese architecture, and vibrant cuisine.",
+    "seasonality": {
+      "peakMonths": [11, 12, 1, 2],
+      "moderateMonths": [3, 10],
+      "offMonths": [6, 7, 8, 9]
+    },
+    "climateNormals": [
+      { "month": 11, "avgTempC": 28, "minTempC": 22, "maxTempC": 33, "rainfallMm": 30 },
+      { "month": 12, "avgTempC": 27, "minTempC": 20, "maxTempC": 32, "rainfallMm": 10 }
+    ],
+    "costBand": {
+      "dailyBudgetInr": 2000,
+      "dailyMidRangeInr": 5500,
+      "dailyLuxuryInr": 15000
+    },
+    "accessibilityRating": 3,
+    "advisoryLevel": "LEVEL_1_NORMAL",
+    "advisorySummary": "Standard beach and tourist safety guidelines apply.",
+    "tags": ["BEACH", "LEISURE", "RELAXATION", "CULINARY", "SCENIC"]
+  },
+  {
+    "destinationId": "dst_varanasi_in",
+    "name": "Varanasi",
+    "stateOrProvince": "Uttar Pradesh",
+    "country": "India",
+    "countryCode": "IN",
+    "coordinates": [82.9739, 25.3176],
+    "overview": "One of the oldest continuously inhabited cities in the world, renowned for sacred ghats, temples, and silk weaving.",
+    "seasonality": {
+      "peakMonths": [10, 11, 12, 1, 2],
+      "moderateMonths": [3, 9],
+      "offMonths": [4, 5, 6, 7, 8]
+    },
+    "climateNormals": [
+      { "month": 11, "avgTempC": 21, "minTempC": 14, "maxTempC": 29, "rainfallMm": 10 },
+      { "month": 12, "avgTempC": 16, "minTempC": 9, "maxTempC": 24, "rainfallMm": 5 }
+    ],
+    "costBand": {
+      "dailyBudgetInr": 1200,
+      "dailyMidRangeInr": 3500,
+      "dailyLuxuryInr": 8000
+    },
+    "accessibilityRating": 2,
+    "advisoryLevel": "LEVEL_1_NORMAL",
+    "advisorySummary": "Congested pedestrian streets and steps along the ghats.",
+    "tags": ["HERITAGE", "SPIRITUAL", "CULTURE", "ARTISAN", "ANCIENT"]
+  },
+  {
+    "destinationId": "dst_paris_fr",
+    "name": "Paris",
+    "stateOrProvince": "Île-de-France",
+    "country": "France",
+    "countryCode": "FR",
+    "coordinates": [2.3522, 48.8566],
+    "overview": "Global center for art, fashion, gastronomy, and culture, with extensive historic boulevards and museums.",
+    "seasonality": {
+      "peakMonths": [5, 6, 7, 8, 9],
+      "moderateMonths": [4, 10],
+      "offMonths": [11, 12, 1, 2, 3]
+    },
+    "climateNormals": [
+      { "month": 11, "avgTempC": 8, "minTempC": 5, "maxTempC": 11, "rainfallMm": 50 },
+      { "month": 12, "avgTempC": 5, "minTempC": 3, "maxTempC": 8, "rainfallMm": 55 }
+    ],
+    "costBand": {
+      "dailyBudgetInr": 6000,
+      "dailyMidRangeInr": 16000,
+      "dailyLuxuryInr": 45000
+    },
+    "accessibilityRating": 4,
+    "advisoryLevel": "LEVEL_2_INCREASED_CAUTION",
+    "advisorySummary": "Exercise increased caution due to potential civil demonstrations.",
+    "tags": ["HERITAGE", "CULTURE", "MUSEUM", "METROPOLIS", "CULINARY"]
+  },
+  {
+    "destinationId": "dst_kabul_af",
+    "name": "Kabul",
+    "stateOrProvince": "Kabul",
+    "country": "Afghanistan",
+    "countryCode": "AF",
+    "coordinates": [69.1723, 34.5553],
+    "overview": "Historic city situated in the Hindu Kush mountains.",
+    "seasonality": {
+      "peakMonths": [4, 5, 9, 10],
+      "moderateMonths": [6, 7, 8],
+      "offMonths": [11, 12, 1, 2, 3]
+    },
+    "climateNormals": [
+      { "month": 11, "avgTempC": 8, "minTempC": 0, "maxTempC": 16, "rainfallMm": 15 },
+      { "month": 12, "avgTempC": 2, "minTempC": -4, "maxTempC": 9, "rainfallMm": 20 }
+    ],
+    "costBand": {
+      "dailyBudgetInr": 2000,
+      "dailyMidRangeInr": 5000,
+      "dailyLuxuryInr": 12000
+    },
+    "accessibilityRating": 1,
+    "advisoryLevel": "LEVEL_4_DO_NOT_TRAVEL",
+    "advisorySummary": "Active conflict, high risk of terrorism and civil unrest.",
+    "tags": ["ANCIENT", "MOUNTAIN"]
+  }
+]

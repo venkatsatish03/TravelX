@@ -1,0 +1,84 @@
+[
+  {
+    "userId": "usr_test_nizampet_01",
+    "name": "Venkat Reddy",
+    "email": "venkat.reddy@journey-test.com",
+    "role": "TRAVELER",
+    "profile": {
+      "phone": "+91-9876543210",
+      "homeLocation": {
+        "address": "Nizampet, Hyderabad, Telangana 500090",
+        "coordinates": [78.3728, 17.5169]
+      },
+      "preferredCurrency": "INR",
+      "preferredLanguage": "English",
+      "dietaryRestrictions": ["VEGETARIAN"],
+      "mobilityNeeds": [],
+      "loyaltyPrograms": {
+        "INDIGO_6E": "6E-992144"
+      }
+    },
+    "consentedScopes": ["read:trips", "write:trips", "profile:read"],
+    "status": "ACTIVE"
+  },
+  {
+    "userId": "usr_test_family_02",
+    "name": "Priya Sharma",
+    "email": "priya.sharma@journey-test.com",
+    "role": "TRAVELER",
+    "profile": {
+      "phone": "+91-9811223344",
+      "homeLocation": {
+        "address": "Indiranagar, Bangalore, Karnataka 560038",
+        "coordinates": [77.6412, 12.9784]
+      },
+      "preferredCurrency": "INR",
+      "preferredLanguage": "English",
+      "dietaryRestrictions": ["HALAL", "GLUTEN_FREE"],
+      "mobilityNeeds": ["WHEELCHAIR_ACCESSIBLE"],
+      "loyaltyPrograms": {
+        "MARRIOTT_BONVOY": "MB-441122"
+      }
+    },
+    "consentedScopes": ["read:trips", "write:trips", "profile:read"],
+    "status": "ACTIVE"
+  },
+  {
+    "userId": "usr_test_delhi_03",
+    "name": "Amitav Ghosh",
+    "email": "amitav.ghosh@journey-test.com",
+    "role": "TRAVELER",
+    "profile": {
+      "phone": "+91-9899001122",
+      "homeLocation": {
+        "address": "Hauz Khas, New Delhi 110016",
+        "coordinates": [77.2065, 28.5494]
+      },
+      "preferredCurrency": "INR",
+      "preferredLanguage": "Hindi",
+      "dietaryRestrictions": [],
+      "mobilityNeeds": [],
+      "loyaltyPrograms": {}
+    },
+    "consentedScopes": ["read:trips"],
+    "status": "ACTIVE"
+  },
+  {
+    "userId": "usr_test_admin_04",
+    "name": "System Auditor",
+    "email": "admin@journey-platform.com",
+    "role": "ADMIN",
+    "profile": {
+      "homeLocation": {
+        "address": "Bangalore HQ"
+      },
+      "preferredCurrency": "INR",
+      "preferredLanguage": "English",
+      "dietaryRestrictions": [],
+      "mobilityNeeds": [],
+      "loyaltyPrograms": {}
+    },
+    "consentedScopes": ["*"],
+    "status": "ACTIVE"
+  }
+]

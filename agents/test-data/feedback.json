@@ -1,0 +1,21 @@
+[
+  {
+    "feedbackId": "fb_test_nizampet_01",
+    "userId": "usr_test_nizampet_01",
+    "tripId": "trp_test_visa_nizampet_maa",
+    "agent": "itinerary_agent",
+    "rating": 5,
+    "feedbackText": "The 120-minute arrival buffer at the US Consulate was essential due to long security check queues.",
+    "category": "BUFFER_VERIFICATION",
+    "explicitPreferenceUpdate": {
+      "key": "CONSULATE_ARRIVAL_BUFFER_MINUTES",
+      "value": 120
+    },
+    "verifiedOutcome": {
+      "scheduledBufferMinutes": 120,
+      "actualWaitTimeMinutes": 75,
+      "onTimeArrival": true
+    }
+  }
+]
+

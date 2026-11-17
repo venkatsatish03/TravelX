@@ -1,0 +1,17 @@
+{
+  "provider": "osm-nominatim",
+  "key": [
+    "reverse",
+    "17.3900,78.4900"
+  ],
+  "value": {
+    "name": "Hyderabad",
+    "formatted": "Hyderabad, Telangana, India",
+    "lat": 17.39,
+    "lng": 78.49,
+    "city": "Hyderabad",
+    "district": "Hyderabad District",
+    "state": "Telangana",
+    "placeId": "osm:way7"
+  }
+}

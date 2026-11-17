@@ -1,0 +1,40 @@
+{
+  "expo": {
+    "name": "Tavira",
+    "slug": "tavira",
+    "scheme": "tavira",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#0E2A2F",
+    "icon": "./assets/logo.png",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "app.tavira.mobile",
+      "infoPlist": {
+        "NSMicrophoneUsageDescription": "Tavira uses the microphone so you can speak your trip."
+      }
+    },
+    "android": {
+      "package": "app.tavira.mobile",
+      "permissions": [
+        "android.permission.RECORD_AUDIO"
+      ]
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      "expo-secure-store",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Tavira uses the microphone so you can speak your trip."
+        }
+      ],
+      "expo-status-bar"
+    ],
+    "experiments": {
+      "typedRoutes": false
+    }
+  }
+}

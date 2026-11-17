@@ -1,0 +1,205 @@
+{
+  "info": {
+    "_postman_id": "7b0b2e32-a5e1-4c12-87f5-3c129e917d21",
+    "name": "JOURNEY AI Engine — Safety Agent API",
+    "description": "Postman Collection for JOURNEY Safety Agent endpoints including canonical and structured destination payloads, public_transport normalization, and query endpoints.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8000/api/v1",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Assess Destination Safety (Canonical String)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "x-user-id", "value": "user_traveler_101" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"destination\": \"Paris, France\",\n  \"country\": \"France\",\n  \"city\": \"Paris\",\n  \"area\": \"Montmartre\",\n  \"timeOfDay\": \"night\",\n  \"checkAdvisories\": true,\n  \"travelerProfile\": {\n    \"travelerType\": \"solo\",\n    \"hasChildren\": false,\n    \"nationality\": \"US\",\n    \"plannedNightTravel\": true,\n    \"travelMode\": \"public_transit\"\n  }\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/safety/assess",
+          "host": ["{{baseUrl}}"],
+          "path": ["safety", "assess"]
+        },
+        "description": "Standard canonical string request with public_transit."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "const res = pm.response.json();",
+              "pm.test('Has safety assessment report', function () { pm.expect(res.destination).to.be.an('object'); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Assess Destination Safety (Structured Object & public_transport alias)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "x-user-id", "value": "user_traveler_102" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"destination\": {\n    \"country\": \"France\",\n    \"city\": \"Paris\",\n    \"area\": \"Montmartre\"\n  },\n  \"timeOfDay\": \"night\",\n  \"checkAdvisories\": true,\n  \"travelerProfile\": {\n    \"travelerType\": \"solo\",\n    \"travelMode\": \"public_transport\"\n  }\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/safety/assess",
+          "host": ["{{baseUrl}}"],
+          "path": ["safety", "assess"]
+        },
+        "description": "Structured destination object normalized at API boundary, with public_transport alias normalized to public_transit."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "const res = pm.response.json();",
+              "pm.test('Normalized destination processed', function () { pm.expect(res.destination).to.be.an('object'); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Assess Destination Safety (Invalid Destination Type - Expected 400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"destination\": 12345,\n  \"travelerProfile\": {\n    \"travelMode\": \"public_transit\"\n  }\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/safety/assess",
+          "host": ["{{baseUrl}}"],
+          "path": ["safety", "assess"]
+        },
+        "description": "Demonstrates field-specific validation error for destination."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 400', function () { pm.response.to.have.status(400); });",
+              "const res = pm.response.json();",
+              "pm.test('Validation error returned', function () { pm.expect(res.error).to.be.a('string'); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Assess Destination Safety (Invalid travelMode - Expected 400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"destination\": \"Tokyo, Japan\",\n  \"travelerProfile\": {\n    \"travelMode\": \"submarine\"\n  }\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/safety/assess",
+          "host": ["{{baseUrl}}"],
+          "path": ["safety", "assess"]
+        },
+        "description": "Demonstrates field-specific validation error for travelMode."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 400', function () { pm.response.to.have.status(400); });",
+              "const res = pm.response.json();",
+              "pm.test('Validation error on travelMode', function () { pm.expect(res.error).to.be.a('string'); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Query Government Advisories",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/safety/advisories?country=France",
+          "host": ["{{baseUrl}}"],
+          "path": ["safety", "advisories"],
+          "query": [
+            { "key": "country", "value": "France" }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "const res = pm.response.json();",
+              "pm.test('Returns advisories', function () { pm.expect(res.advisories).to.be.an('array'); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Query Emergency Contacts & Embassy",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/safety/emergency-contacts?country=Japan&city=Tokyo&nationality=US",
+          "host": ["{{baseUrl}}"],
+          "path": ["safety", "emergency-contacts"],
+          "query": [
+            { "key": "country", "value": "Japan" },
+            { "key": "city", "value": "Tokyo" },
+            { "key": "nationality", "value": "US" }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "const res = pm.response.json();",
+              "pm.test('Returns emergency contacts', function () { pm.expect(res.contacts).to.be.an('array'); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    }
+  ]
+}

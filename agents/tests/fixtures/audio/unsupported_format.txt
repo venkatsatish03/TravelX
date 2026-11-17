@@ -1,0 +1,1 @@
+This is a plain text file that contains more than one hundred bytes of plain English text. It does not have any audio magic bytes, headers, or PCM structures, so the audio validator must reject it as an unsupported audio format instead of an undersized payload.

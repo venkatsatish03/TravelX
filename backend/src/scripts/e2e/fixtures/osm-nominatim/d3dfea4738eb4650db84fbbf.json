@@ -1,0 +1,20 @@
+{
+  "provider": "osm-nominatim",
+  "key": [
+    "place",
+    "chennai"
+  ],
+  "value": {
+    "place": {
+      "name": "Chennai",
+      "formatted": "Chennai, Tamil Nadu, India",
+      "lat": 13.08,
+      "lng": 80.27,
+      "city": "Chennai",
+      "district": "Chennai District",
+      "state": "Tamil Nadu",
+      "placeId": "osm:relation38561"
+    },
+    "region": false
+  }
+}

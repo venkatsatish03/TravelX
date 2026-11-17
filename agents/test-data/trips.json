@@ -1,0 +1,116 @@
+[
+  {
+    "tripId": "trp_nizampet_chennai_visa_01",
+    "userId": "usr_test_nizampet_01",
+    "title": "US Visa Consular Appointment - Chennai",
+    "status": "PLANNING",
+    "origin": {
+      "address": "Nizampet, Hyderabad, Telangana",
+      "coordinates": [78.3728, 17.5169]
+    },
+    "destination": {
+      "destinationId": "dst_chennai_in",
+      "name": "Chennai",
+      "countryCode": "IN",
+      "coordinates": [80.2522, 13.0569]
+    },
+    "dateRange": {
+      "startDate": "2026-11-20",
+      "endDate": "2026-11-23"
+    },
+    "party": {
+      "adults": 1,
+      "children": 0,
+      "elderly": 0
+    },
+    "eventCriticality": {
+      "eventType": "VISA_INTERVIEW",
+      "eventTime": "2026-11-21T09:30:00Z",
+      "venueName": "US Consulate General Chennai",
+      "venueAddress": "220 Anna Salai, Chennai, Tamil Nadu 600006",
+      "minimumArrivalBufferMinutes": 120,
+      "priorDayArrivalRecommended": true
+    },
+    "constraints": {
+      "budgetCap": 15000,
+      "currency": "INR",
+      "dietaryRestrictions": ["VEGETARIAN"],
+      "mobilityNeeds": [],
+      "preferredTransitModes": ["METRO", "CAB", "FLIGHT"],
+      "avoidTransitModes": []
+    },
+    "participantUserIds": ["usr_test_nizampet_01"]
+  },
+  {
+    "tripId": "trp_blr_goa_vacation_02",
+    "userId": "usr_test_family_02",
+    "title": "Goa Coastal Family Vacation",
+    "status": "PLANNING",
+    "origin": {
+      "address": "Indiranagar, Bangalore, Karnataka",
+      "coordinates": [77.6412, 12.9784]
+    },
+    "destination": {
+      "destinationId": "dst_goa_in",
+      "name": "Goa",
+      "countryCode": "IN",
+      "coordinates": [73.8567, 15.2993]
+    },
+    "dateRange": {
+      "startDate": "2026-12-10",
+      "endDate": "2026-12-14"
+    },
+    "party": {
+      "adults": 2,
+      "children": 1,
+      "elderly": 0
+    },
+    "eventCriticality": {
+      "eventType": "LEISURE",
+      "minimumArrivalBufferMinutes": 45,
+      "priorDayArrivalRecommended": false
+    },
+    "constraints": {
+      "budgetCap": 40000,
+      "currency": "INR",
+      "dietaryRestrictions": ["HALAL", "GLUTEN_FREE"],
+      "mobilityNeeds": ["WHEELCHAIR_ACCESSIBLE"],
+      "preferredTransitModes": ["TRAIN", "CAB"],
+      "avoidTransitModes": ["RTC_BUS"]
+    },
+    "participantUserIds": ["usr_test_family_02"]
+  },
+  {
+    "tripId": "trp_delhi_varanasi_edge_03",
+    "userId": "usr_test_delhi_03",
+    "title": "Varanasi Heritage Exploration",
+    "status": "PLANNING",
+    "origin": {
+      "address": "Hauz Khas, New Delhi",
+      "coordinates": [77.2065, 28.5494]
+    },
+    "destination": {
+      "destinationId": "dst_varanasi_in",
+      "name": "Varanasi",
+      "countryCode": "IN",
+      "coordinates": [82.9739, 25.3176]
+    },
+    "dateRange": {
+      "startDate": "2026-12-24",
+      "endDate": "2026-12-27"
+    },
+    "party": {
+      "adults": 1,
+      "children": 0,
+      "elderly": 0
+    },
+    "constraints": {
+      "currency": "INR",
+      "dietaryRestrictions": [],
+      "mobilityNeeds": [],
+      "preferredTransitModes": [],
+      "avoidTransitModes": []
+    },
+    "participantUserIds": ["usr_test_delhi_03"]
+  }
+]

@@ -1,0 +1,31 @@
+[
+  {
+    "feedbackId": "fb_nizampet_01",
+    "userId": "usr_test_nizampet_01",
+    "tripId": "trp_nizampet_chennai_visa_01",
+    "agent": "itinerary_agent",
+    "category": "VERIFIED_OUTCOME",
+    "score": 5,
+    "comment": "The 120-minute buffer before US Consulate interview was a life saver. Security line took 50 minutes.",
+    "correctionDetails": {
+      "actualSecurityWaitMinutes": 50,
+      "recommendedBuffer": 120
+    },
+    "processedForRsl": true
+  },
+  {
+    "feedbackId": "fb_blr_goa_02",
+    "userId": "usr_test_family_02",
+    "tripId": "trp_blr_goa_vacation_02",
+    "agent": "budget_agent",
+    "category": "EXPLICIT_CORRECTION",
+    "score": 2,
+    "comment": "Goa taxi fares were 40% higher than estimated due to lack of app cab coverage in South Goa.",
+    "correctionDetails": {
+      "observedSurgeFactor": 1.4,
+      "transitMode": "CAB"
+    },
+    "processedForRsl": false
+  }
+]
+

@@ -1,0 +1,21 @@
+{
+  "provider": "railradar",
+  "key": [
+    "schedule",
+    "90591"
+  ],
+  "value": {
+    "number": "90591",
+    "type": "Mail/Express",
+    "classes": [
+      "SL",
+      "3A",
+      "2A",
+      "1A"
+    ],
+    "routeKm": {
+      "TSBL": 0,
+      "TSNM": 998
+    }
+  }
+}

@@ -1,0 +1,21 @@
+[
+  {
+    "userId": "usr_test_nizampet_01",
+    "domain": "EVENT_BUFFER",
+    "preferences": {
+      "defaultAppointmentBufferMinutes": 120,
+      "priorDayArrivalPreference": true,
+      "maxConsecutiveTravelHours": 4
+    }
+  },
+  {
+    "userId": "usr_test_family_02",
+    "domain": "HOTEL_AMENITIES",
+    "preferences": {
+      "requireElevator": true,
+      "familySuitePreferred": true,
+      "breakfastIncluded": true
+    }
+  }
+]
+

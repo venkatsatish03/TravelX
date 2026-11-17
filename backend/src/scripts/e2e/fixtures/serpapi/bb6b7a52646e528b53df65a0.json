@@ -1,0 +1,21 @@
+{
+  "provider": "serpapi",
+  "key": [
+    "autocomplete",
+    "hyderabad"
+  ],
+  "value": [
+    {
+      "type": "city",
+      "id": "/m/test-hyderabad",
+      "name": "Hyderabad",
+      "airports": [
+        {
+          "id": "TAA",
+          "name": "Hyderabad Test Airport",
+          "distance": "20 km"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+[
+  {
+    "bookingId": "bkg_flight_hyd_maa_01",
+    "tripId": "trp_nizampet_chennai_visa_01",
+    "userId": "usr_test_nizampet_01",
+    "segmentType": "FLIGHT",
+    "providerId": "prv_indigo",
+    "providerName": "IndiGo",
+    "bookingCapability": "DIRECT_API_BOOKING",
+    "status": "CONFIRMED",
+    "offerSnapshot": {
+      "offerId": "off_6e_hyd_maa_nov20",
+      "segmentType": "FLIGHT",
+      "providerId": "prv_indigo",
+      "providerName": "IndiGo",
+      "bookingCapability": "DIRECT_API_BOOKING",
+      "departureTime": "2026-11-20T14:30:00Z",
+      "arrivalTime": "2026-11-20T15:45:00Z",
+      "totalPrice": 3200,
+      "currency": "INR",
+      "taxesAndFees": 450,
+      "fareClass": "SAVER",
+      "baggageAllowance": "15kg check-in, 7kg cabin",
+      "cancellationPolicy": {
+        "refundable": true,
+        "freeCancellationUntil": "2026-11-18T14:30:00Z",
+        "penaltyAmount": 500
+      },
+      "isLiveQuote": false,
+      "quoteExpiresAt": "2026-11-20T12:00:00Z"
+    },
+    "confirmation": {
+      "bookingId": "00000000-0000-0000-0000-000000000001",
+      "providerId": "prv_indigo",
+      "pnrOrReference": "6E9Z8X",
+      "status": "CONFIRMED",
+      "totalPaid": 3200,
+      "currency": "INR",
+      "ticketPdfUrl": "https://tickets.journey.com/6E9Z8X.pdf",
+      "essentialOfflineDetails": {
+        "flightNumber": "6E-452",
+        "terminal": "T1",
+        "seat": "14A"
+      }
+    }
+  }
+]

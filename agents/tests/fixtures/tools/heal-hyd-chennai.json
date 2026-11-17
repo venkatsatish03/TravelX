@@ -1,0 +1,364 @@
+{
+  "_note": "Saved tool gateway responses for the heal tests, in the backend tool contract shape (backend/src/shared/contracts/tools.ts). Not recorded from a live run; replace with recorded responses when a live run is approved.",
+  "journey": {
+    "tripId": "trip_heal_hyd_maa",
+    "version": 3,
+    "title": "Hyderabad → Chennai",
+    "travellers": 1,
+    "currency": "INR",
+    "totals": {
+      "perPerson": 1420,
+      "group": 1420,
+      "headline": "person",
+      "approxPortionPerPerson": 660,
+      "travelMin": 905,
+      "startAt": "2026-11-19T17:10:00+05:30",
+      "endAt": "2026-11-20T14:00:00+05:30"
+    },
+    "stages": [
+      {
+        "id": "e1-to-station",
+        "order": 1,
+        "kind": "commute",
+        "title": "Cab to Hyderabad Deccan",
+        "subtitle": "5.6 km · about 25 min",
+        "from": { "name": "Banjara Hills", "lat": 17.4156, "lng": 78.4347 },
+        "to": { "name": "Hyderabad Deccan", "lat": 17.3923, "lng": 78.4673 },
+        "startAt": "2026-11-19T17:10:00+05:30",
+        "endAt": "2026-11-19T17:35:00+05:30",
+        "durationMin": 25,
+        "mode": "cab",
+        "amount": 180,
+        "valueState": "estimate",
+        "locked": false,
+        "extras": [],
+        "status": "done"
+      },
+      {
+        "id": "e1-train",
+        "order": 2,
+        "kind": "transport",
+        "title": "12760 Charminar Express",
+        "subtitle": "SL · Hyderabad Deccan (HYB) · 14h 00m",
+        "from": { "name": "Hyderabad Deccan", "lat": 17.3923, "lng": 78.4673 },
+        "to": { "name": "Chennai Central", "lat": 13.0827, "lng": 80.275 },
+        "startAt": "2026-11-19T18:00:00+05:30",
+        "endAt": "2026-11-20T08:00:00+05:30",
+        "durationMin": 840,
+        "mode": "train",
+        "amount": 760,
+        "valueState": "quote",
+        "locked": false,
+        "extras": [
+          {
+            "id": "e1-train-snack",
+            "kind": "break",
+            "title": "Snack break",
+            "startAt": "2026-11-20T01:00:00+05:30",
+            "durationMin": 20,
+            "amount": 150,
+            "valueState": "estimate"
+          }
+        ],
+        "source": { "name": "search_transport:train", "retrievedAt": "2026-11-14T10:00:00.000Z" },
+        "status": "planned"
+      },
+      {
+        "id": "e1-to-venue",
+        "order": 3,
+        "kind": "commute",
+        "title": "Cab to US Consulate General Chennai",
+        "subtitle": "4.6 km · about 25 min",
+        "from": { "name": "Chennai Central", "lat": 13.0827, "lng": 80.275 },
+        "to": { "name": "US Consulate General Chennai", "lat": 13.0524, "lng": 80.2508 },
+        "startAt": "2026-11-20T08:10:00+05:30",
+        "endAt": "2026-11-20T08:35:00+05:30",
+        "durationMin": 25,
+        "mode": "cab",
+        "amount": 210,
+        "valueState": "estimate",
+        "locked": false,
+        "extras": [],
+        "status": "planned"
+      },
+      {
+        "id": "e1-event",
+        "order": 4,
+        "kind": "event",
+        "title": "Visa interview",
+        "subtitle": "US Consulate General Chennai",
+        "from": { "name": "US Consulate General Chennai", "lat": 13.0524, "lng": 80.2508 },
+        "to": { "name": "US Consulate General Chennai", "lat": 13.0524, "lng": 80.2508 },
+        "startAt": "2026-11-20T10:00:00+05:30",
+        "endAt": "2026-11-20T11:00:00+05:30",
+        "durationMin": 60,
+        "amount": null,
+        "valueState": "unknown",
+        "locked": true,
+        "extras": [],
+        "event": {
+          "label": "Visa interview",
+          "at": "2026-11-20T10:00:00+05:30",
+          "place": { "name": "US Consulate General Chennai", "lat": 13.0524, "lng": 80.2508 }
+        },
+        "status": "planned"
+      },
+      {
+        "id": "e2-to-venue-local",
+        "order": 5,
+        "kind": "commute",
+        "title": "Cab to T. Nagar",
+        "subtitle": "2.4 km · about 15 min",
+        "from": { "name": "US Consulate General Chennai", "lat": 13.0524, "lng": 80.2508 },
+        "to": { "name": "T. Nagar", "lat": 13.0418, "lng": 80.2341 },
+        "startAt": "2026-11-20T12:00:00+05:30",
+        "endAt": "2026-11-20T12:15:00+05:30",
+        "durationMin": 15,
+        "mode": "cab",
+        "amount": 120,
+        "valueState": "estimate",
+        "locked": false,
+        "extras": [],
+        "status": "planned"
+      },
+      {
+        "id": "e2-event",
+        "order": 6,
+        "kind": "event",
+        "title": "Lunch with Priya",
+        "subtitle": "T. Nagar",
+        "from": { "name": "T. Nagar", "lat": 13.0418, "lng": 80.2341 },
+        "to": { "name": "T. Nagar", "lat": 13.0418, "lng": 80.2341 },
+        "startAt": "2026-11-20T13:00:00+05:30",
+        "endAt": "2026-11-20T14:00:00+05:30",
+        "durationMin": 60,
+        "amount": null,
+        "valueState": "unknown",
+        "locked": true,
+        "extras": [],
+        "event": {
+          "label": "Lunch with Priya",
+          "at": "2026-11-20T13:00:00+05:30",
+          "place": { "name": "T. Nagar", "lat": 13.0418, "lng": 80.2341 }
+        },
+        "status": "planned"
+      }
+    ],
+    "warnings": []
+  },
+  "tools": {
+    "search_transport": [
+      {
+        "match": { "mode": "train", "date": "2026-11-19" },
+        "response": {
+          "title": "Trains: Hyderabad Deccan to Chennai",
+          "subtitle": "RailRadar published schedules",
+          "filters": ["All trains"],
+          "cards": [
+            {
+              "id": "trn_12760",
+              "mode": "train",
+              "name": "12760 Charminar Express",
+              "travelClass": "SL",
+              "amount": 760,
+              "depart": "18:00",
+              "arrive": "08:00",
+              "departAt": "2026-11-19T18:00:00+05:30",
+              "arriveAt": "2026-11-20T08:00:00+05:30",
+              "duration": "14h 00m",
+              "durationMin": 840,
+              "from": "Hyderabad Deccan (HYB)",
+              "tag": "Overnight",
+              "tone": "ok",
+              "note": "Scheduled time",
+              "valueState": "quote",
+              "retrievedAt": "2026-11-19T17:40:00.000Z",
+              "fromPoint": { "name": "Hyderabad Deccan", "lat": 17.3923, "lng": 78.4673 },
+              "toPoint": { "name": "Chennai Central", "lat": 13.0827, "lng": 80.275 }
+            },
+            {
+              "id": "trn_12604",
+              "mode": "train",
+              "name": "12604 Hyderabad Chennai Express",
+              "travelClass": "SL",
+              "amount": 715,
+              "depart": "20:05",
+              "arrive": "09:40",
+              "departAt": "2026-11-19T20:05:00+05:30",
+              "arriveAt": "2026-11-20T09:40:00+05:30",
+              "duration": "13h 35m",
+              "durationMin": 815,
+              "from": "Hyderabad Deccan (HYB)",
+              "tag": "Overnight",
+              "tone": "risk",
+              "note": "Arrives after 09:30",
+              "valueState": "quote",
+              "retrievedAt": "2026-11-19T17:40:00.000Z",
+              "fromPoint": { "name": "Hyderabad Deccan", "lat": 17.3923, "lng": 78.4673 },
+              "toPoint": { "name": "Chennai Central", "lat": 13.0827, "lng": 80.275 }
+            }
+          ]
+        }
+      },
+      {
+        "match": { "mode": "train", "date": "2026-11-20" },
+        "response": { "title": "Trains: Hyderabad Deccan to Chennai", "subtitle": "RailRadar published schedules", "filters": [], "cards": [] }
+      },
+      {
+        "match": { "mode": "flight", "date": "2026-11-19" },
+        "response": {
+          "title": "Flights: Hyderabad to Chennai",
+          "subtitle": "SerpApi Google Flights",
+          "filters": ["Non-stop"],
+          "cards": [
+            {
+              "id": "fl_6e_553",
+              "mode": "flight",
+              "name": "IndiGo 6E 553",
+              "travelClass": "Economy",
+              "amount": 3900,
+              "depart": "18:05",
+              "arrive": "19:15",
+              "departAt": "2026-11-19T18:05:00+05:30",
+              "arriveAt": "2026-11-19T19:15:00+05:30",
+              "duration": "1h 10m",
+              "durationMin": 70,
+              "from": "RGIA (HYD)",
+              "tag": "Cheapest",
+              "tone": "ok",
+              "note": "Published quote",
+              "valueState": "quote",
+              "retrievedAt": "2026-11-19T17:41:00.000Z",
+              "fromPoint": { "name": "Rajiv Gandhi International Airport", "lat": 17.2403, "lng": 78.4294 },
+              "toPoint": { "name": "Chennai International Airport", "lat": 12.9941, "lng": 80.1709 }
+            },
+            {
+              "id": "fl_6e_6112",
+              "mode": "flight",
+              "name": "IndiGo 6E 6112",
+              "travelClass": "Economy",
+              "amount": 4212,
+              "depart": "21:15",
+              "arrive": "22:25",
+              "departAt": "2026-11-19T21:15:00+05:30",
+              "arriveAt": "2026-11-19T22:25:00+05:30",
+              "duration": "1h 10m",
+              "durationMin": 70,
+              "from": "RGIA (HYD)",
+              "tag": "Non-stop",
+              "tone": "ok",
+              "note": "Published quote",
+              "valueState": "quote",
+              "retrievedAt": "2026-11-19T17:41:00.000Z",
+              "fromPoint": { "name": "Rajiv Gandhi International Airport", "lat": 17.2403, "lng": 78.4294 },
+              "toPoint": { "name": "Chennai International Airport", "lat": 12.9941, "lng": 80.1709 }
+            },
+            {
+              "id": "fl_ai_2843",
+              "mode": "flight",
+              "name": "Air India AI 2843",
+              "travelClass": "Economy",
+              "amount": 6150,
+              "depart": "19:40",
+              "arrive": "20:55",
+              "departAt": "2026-11-19T19:40:00+05:30",
+              "arriveAt": "2026-11-19T20:55:00+05:30",
+              "duration": "1h 15m",
+              "durationMin": 75,
+              "from": "RGIA (HYD)",
+              "tag": "Non-stop",
+              "tone": "ok",
+              "note": "Published quote",
+              "valueState": "quote",
+              "retrievedAt": "2026-11-19T17:41:00.000Z",
+              "fromPoint": { "name": "Rajiv Gandhi International Airport", "lat": 17.2403, "lng": 78.4294 },
+              "toPoint": { "name": "Chennai International Airport", "lat": 12.9941, "lng": 80.1709 }
+            }
+          ]
+        }
+      },
+      {
+        "match": { "mode": "flight", "date": "2026-11-20" },
+        "response": { "title": "Flights: Hyderabad to Chennai", "subtitle": "SerpApi Google Flights", "filters": [], "cards": [] }
+      }
+    ],
+    "search_stays": [
+      {
+        "match": { "near": "Chennai International Airport", "checkIn": "2026-11-19", "checkOut": "2026-11-20" },
+        "response": {
+          "stays": [
+            {
+              "id": "stay_trident_maa",
+              "name": "Trident Chennai",
+              "subtitle": "Premium · 2.1 km from airport",
+              "amount": 7900,
+              "nights": 1,
+              "totalAmount": 7900,
+              "valueState": "quote",
+              "handoffUrl": "https://example.com/stays/trident-chennai",
+              "lat": 13.0011,
+              "lng": 80.1915
+            },
+            {
+              "id": "stay_legrand_maa",
+              "name": "Hotel Le Grand Chennai",
+              "subtitle": "Budget hotel · 1.4 km from airport",
+              "amount": 2850,
+              "nights": 1,
+              "totalAmount": 2850,
+              "valueState": "quote",
+              "lat": 12.9965,
+              "lng": 80.1832
+            }
+          ]
+        }
+      }
+    ],
+    "estimate_commute": [
+      {
+        "match": { "from": "Hyderabad Deccan", "to": "Rajiv Gandhi International Airport" },
+        "response": {
+          "fromPoint": { "name": "Hyderabad Deccan", "lat": 17.3923, "lng": 78.4673 },
+          "toPoint": { "name": "Rajiv Gandhi International Airport", "lat": 17.2403, "lng": 78.4294 },
+          "km": 33.8,
+          "minutes": 55,
+          "amount": 780,
+          "valueState": "estimate"
+        }
+      },
+      {
+        "match": { "from": "Chennai International Airport", "to": "Hotel Le Grand Chennai" },
+        "response": {
+          "fromPoint": { "name": "Chennai International Airport", "lat": 12.9941, "lng": 80.1709 },
+          "toPoint": { "name": "Hotel Le Grand Chennai", "lat": 12.9965, "lng": 80.1832 },
+          "km": 3.2,
+          "minutes": 12,
+          "amount": 190,
+          "valueState": "estimate"
+        }
+      },
+      {
+        "match": { "from": "Hotel Le Grand Chennai", "to": "US Consulate General Chennai" },
+        "response": {
+          "fromPoint": { "name": "Hotel Le Grand Chennai", "lat": 12.9965, "lng": 80.1832 },
+          "toPoint": { "name": "US Consulate General Chennai", "lat": 13.0524, "lng": 80.2508 },
+          "km": 15.1,
+          "minutes": 40,
+          "amount": 420,
+          "valueState": "estimate"
+        }
+      },
+      {
+        "match": { "from": "Chennai Central", "to": "US Consulate General Chennai" },
+        "response": {
+          "fromPoint": { "name": "Chennai Central", "lat": 13.0827, "lng": 80.275 },
+          "toPoint": { "name": "US Consulate General Chennai", "lat": 13.0524, "lng": 80.2508 },
+          "km": 4.6,
+          "minutes": 25,
+          "amount": 210,
+          "valueState": "estimate"
+        }
+      }
+    ]
+  }
+}

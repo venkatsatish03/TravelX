@@ -1,0 +1,17 @@
+{
+  "provider": "osm-nominatim",
+  "key": [
+    "geocode",
+    "hyderabad test airport"
+  ],
+  "value": {
+    "name": "Hyderabad Test Airport",
+    "formatted": "Hyderabad Test Airport",
+    "lat": 17.24,
+    "lng": 78.43,
+    "city": "Hyderabad Test Airport",
+    "district": null,
+    "state": "",
+    "placeId": "osm:way2"
+  }
+}

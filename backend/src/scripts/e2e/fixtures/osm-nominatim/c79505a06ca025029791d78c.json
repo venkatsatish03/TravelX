@@ -1,0 +1,17 @@
+{
+  "provider": "osm-nominatim",
+  "key": [
+    "geocode",
+    "bengaluru test airport"
+  ],
+  "value": {
+    "name": "Bengaluru Test Airport",
+    "formatted": "Bengaluru Test Airport",
+    "lat": 13.2,
+    "lng": 77.71,
+    "city": "Bengaluru Test Airport",
+    "district": null,
+    "state": "",
+    "placeId": "osm:way2"
+  }
+}

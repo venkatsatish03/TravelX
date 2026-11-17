@@ -1,0 +1,300 @@
+{
+  "info": {
+    "_postman_id": "disruption-agent-10-collection",
+    "name": "JOURNEY AI ENGINE - Agent 10 Travel Disruption Agent API",
+    "description": "Comprehensive Postman test collection for Agent 10: Travel Disruption Agent covering flight, transit, weather, itinerary impact, alternatives, and monitoring.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8000"
+    },
+    {
+      "key": "testUserId",
+      "value": "pm-disrupt-user-001"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Flight Disruption Intelligence",
+      "item": [
+        {
+          "name": "1.1 Lookup Flight Status (POST)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"flightNumber\": \"NH880\",\n  \"date\": \"2026-11-15\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/disruptions/flights/lookup",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "disruptions", "flights", "lookup"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "const res = pm.response.json();",
+                  "pm.test('Returns flight details', function () { pm.expect(res.data.flightNumber).to.eql('NH880'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "1.2 Lookup Flight Status (GET Param)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/disruptions/flights/JL001?date=2026-11-15",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "disruptions", "flights", "JL001"],
+              "query": [{ "key": "date", "value": "2026-11-15" }]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "const res = pm.response.json();",
+                  "pm.test('Flight number JL001 matched', function () { pm.expect(res.data.flightNumber).to.eql('JL001'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Transit & Weather Disruptions",
+      "item": [
+        {
+          "name": "2.1 Lookup Transit Status",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"serviceId\": \"yamanote_line\",\n  \"type\": \"train\",\n  \"origin\": \"Shinjuku\",\n  \"destination\": \"Tokyo\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/disruptions/transport/lookup",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "disruptions", "transport", "lookup"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "const res = pm.response.json();",
+                  "pm.test('Transit line retrieved', function () { pm.expect(res.data.serviceId).to.eql('yamanote_line'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "2.2 Weather Disruption Query",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/disruptions/weather?location=Tokyo",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "disruptions", "weather"],
+              "query": [{ "key": "location", "value": "Tokyo" }]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "const res = pm.response.json();",
+                  "pm.test('Weather assessment returned', function () { pm.expect(res.data).to.be.an('array'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Itinerary Impact & Recovery",
+      "item": [
+        {
+          "name": "3.1 Analyze Itinerary Impact",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-user-id", "value": "{{testUserId}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"itinerary\": {\n    \"itineraryId\": \"itin-101\",\n    \"userId\": \"{{testUserId}}\",\n    \"title\": \"Tokyo Trip\",\n    \"segments\": [\n      {\n        \"segmentId\": \"seg-flt-1\",\n        \"type\": \"flight\",\n        \"title\": \"SFO to HND\",\n        \"scheduledStart\": \"2026-11-15T08:00:00.000Z\",\n        \"scheduledEnd\": \"2026-11-15T12:00:00.000Z\",\n        \"origin\": \"SFO\",\n        \"destination\": \"HND\"\n      }\n    ]\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/disruptions/itinerary/analyze",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "disruptions", "itinerary", "analyze"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "const res = pm.response.json();",
+                  "pm.test('Impact assessment created', function () { pm.expect(res.data.overallUrgency).to.be.a('string'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "3.2 Generate Alternative Route Options",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"origin\": \"SFO\",\n  \"destination\": \"HND\",\n  \"departureDate\": \"2026-11-15\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/disruptions/alternatives",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "disruptions", "alternatives"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "const res = pm.response.json();",
+                  "pm.test('Alternatives returned', function () { pm.expect(res.data).to.be.an('array'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "3.3 Assist Travel Recovery Plan",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-user-id", "value": "{{testUserId}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"itineraryId\": \"itin-101\",\n  \"userGoal\": \"Rebook missed bullet train in Tokyo\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/disruptions/recovery",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "disruptions", "recovery"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "const res = pm.response.json();",
+                  "pm.test('Recovery action plan returned', function () { pm.expect(res.data.steps).to.be.an('array'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Active Monitoring & Validation",
+      "item": [
+        {
+          "name": "4.1 Query Active Monitored Items",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "x-user-id", "value": "{{testUserId}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/disruptions/monitoring?status=ACTIVE",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "disruptions", "monitoring"],
+              "query": [{ "key": "status", "value": "ACTIVE" }]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "const res = pm.response.json();",
+                  "pm.test('Returns monitored items list', function () { pm.expect(res.data).to.be.an('array'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "4.2 Validation Error - Invalid Flight Number Format (400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"flightNumber\": \"A\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/disruptions/flights/lookup",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "disruptions", "flights", "lookup"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400', function () { pm.response.to.have.status(400); });",
+                  "const res = pm.response.json();",
+                  "pm.test('Validation error returned', function () { pm.expect(res.code).to.eql('VALIDATION_ERROR'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "provider": "railradar",
+  "key": [
+    "schedule",
+    "90010"
+  ],
+  "value": {
+    "number": "90010",
+    "type": "Superfast Express",
+    "classes": [
+      "SL",
+      "3A",
+      "2A",
+      "1A"
+    ],
+    "routeKm": {
+      "TSHY": 0,
+      "TSCH": 619
+    }
+  }
+}

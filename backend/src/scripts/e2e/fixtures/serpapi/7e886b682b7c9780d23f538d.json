@@ -1,0 +1,21 @@
+{
+  "provider": "serpapi",
+  "key": [
+    "autocomplete",
+    "navi mumbai"
+  ],
+  "value": [
+    {
+      "type": "city",
+      "id": "/m/test-navi-mumbai",
+      "name": "Navi Mumbai",
+      "airports": [
+        {
+          "id": "TAN",
+          "name": "Navi Mumbai Test Airport",
+          "distance": "12 km"
+        }
+      ]
+    }
+  ]
+}

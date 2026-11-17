@@ -1,0 +1,29 @@
+[
+  {
+    "memoryId": "mem_usr01_working_01",
+    "userId": "usr_test_nizampet_01",
+    "tripId": "trp_nizampet_chennai_visa_01",
+    "category": "WORKING",
+    "key": "work_active_step",
+    "content": "Awaiting appointment confirmation",
+    "metadata": { "step": 1 }
+  },
+  {
+    "memoryId": "mem_usr01_pref_02",
+    "userId": "usr_test_nizampet_01",
+    "category": "USER_PREFERENCE",
+    "key": "pref_dietary",
+    "content": "{\"type\": \"PURE_VEGETARIAN\"}",
+    "metadata": { "preferenceKey": "dietary" }
+  },
+  {
+    "memoryId": "mem_usr02_episodic_03",
+    "userId": "usr_test_family_02",
+    "tripId": "trp_blr_goa_vacation_02",
+    "category": "EPISODIC",
+    "key": "ep_goa_beach_wheelchair",
+    "content": "Encountered accessibility challenges navigating soft sand at Cavelossim Beach.",
+    "metadata": { "location": "Cavelossim Beach" }
+  }
+]
+

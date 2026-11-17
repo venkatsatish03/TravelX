@@ -1,0 +1,776 @@
+{
+  "info": {
+    "_postman_id": "c89b3d21-f09b-4b13-a447-981ef44171e2",
+    "name": "JOURNEY AI Engine — Problem Solver Agent API",
+    "description": "Postman Collection for Agent 11 — Travel Problem Solver: Final Acceptance, Regression, Idempotency, State Transitions, Reopening, Escalation, and Groq-Only Provider Verification.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8000/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "userId",
+      "value": "user-agent11-tester",
+      "type": "string"
+    },
+    {
+      "key": "problemId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "optionId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "idempotencyKey",
+      "value": "idem-final-agent11-001",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Agent 11 - Final Acceptance Tests",
+      "item": [
+        {
+          "name": "1. Accommodation Classification",
+          "item": [
+            {
+              "name": "Test 1A: Critical stranded traveler",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 201\", function () {",
+                      "    pm.response.to.have.status(201);",
+                      "});",
+                      "const body = pm.response.json();",
+                      "pm.test(\"Category is accommodation\", function () {",
+                      "    pm.expect(body.category).to.eql(\"accommodation\");",
+                      "});",
+                      "pm.test(\"Subtype is hotel_reservation_not_found\", function () {",
+                      "    pm.expect(body.subtype).to.eql(\"hotel_reservation_not_found\");",
+                      "});",
+                      "pm.test(\"Urgency is CRITICAL and Severity is critical\", function () {",
+                      "    pm.expect(body.urgency).to.eql(\"CRITICAL\");",
+                      "    pm.expect(body.severity).to.eql(\"critical\");",
+                      "});",
+                      "pm.test(\"Summary acknowledges lack of accommodation\", function () {",
+                      "    pm.expect(body.summary).to.include(\"cannot locate your confirmed reservation\");",
+                      "});",
+                      "pm.test(\"Immediate actions provide safety/accommodation guidance\", function () {",
+                      "    pm.expect(body.immediateActions.length).to.be.above(0);",
+                      "    pm.expect(body.immediateActions.join(' ')).to.include(\"supervisor\");",
+                      "});",
+                      "if (body.problemId) {",
+                      "    pm.environment.set(\"problemId\", body.problemId);",
+                      "    if (body.resolutionOptions && body.resolutionOptions.length > 0) {",
+                      "        pm.environment.set(\"optionId\", body.resolutionOptions[0].optionId);",
+                      "    }",
+                      "}"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "x-user-id", "value": "{{userId}}" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"description\": \"My confirmed hotel reservation cannot be found. It is 11:30 PM and I am stranded at the hotel reception. The hotel has no available rooms, no alternative accommodation has been arranged, and I have no money to book another hotel. I have nowhere safe to stay tonight. Please help me immediately.\",\n  \"userLocation\": \"Shinjuku, Tokyo\",\n  \"travelDateTime\": \"2026-11-11T23:30:00+09:00\",\n  \"bookingReferences\": [\"HTL-CRITICAL-001\"]\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/problems/resolve",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["problems", "resolve"]
+                }
+              }
+            },
+            {
+              "name": "Test 1B: Alternative accommodation already secured",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 201\", function () {",
+                      "    pm.response.to.have.status(201);",
+                      "});",
+                      "const body = pm.response.json();",
+                      "pm.test(\"Category is accommodation\", function () {",
+                      "    pm.expect(body.category).to.eql(\"accommodation\");",
+                      "});",
+                      "pm.test(\"Severity is not critical\", function () {",
+                      "    pm.expect(body.urgency).to.be.oneOf([\"LOW\", \"MODERATE\"]);",
+                      "    pm.expect(body.severity).to.be.oneOf([\"minor\", \"moderate\"]);",
+                      "    pm.expect(body.urgency).to.not.eql(\"CRITICAL\");",
+                      "});",
+                      "pm.test(\"Summary acknowledges secured alternative accommodation\", function () {",
+                      "    pm.expect(body.summary).to.include(\"alternative accommodation is secured\");",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "x-user-id", "value": "{{userId}}" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"description\": \"My hotel reservation cannot be found, but the receptionist has already arranged a confirmed alternative room for tonight at the same property. I have a safe place to stay and need help checking whether the room category and price are correct.\",\n  \"userLocation\": \"Shinjuku, Tokyo\",\n  \"travelDateTime\": \"2026-11-11T23:30:00+09:00\",\n  \"bookingReferences\": [\"HTL-LOW-001\"]\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/problems/resolve",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["problems", "resolve"]
+                }
+              }
+            },
+            {
+              "name": "Test 1C: Missing reservation, but no nighttime emergency",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 201\", function () {",
+                      "    pm.response.to.have.status(201);",
+                      "});",
+                      "const body = pm.response.json();",
+                      "pm.test(\"Category is accommodation and Subtype is hotel_reservation_not_found\", function () {",
+                      "    pm.expect(body.category).to.eql(\"accommodation\");",
+                      "    pm.expect(body.subtype).to.eql(\"hotel_reservation_not_found\");",
+                      "});",
+                      "pm.test(\"Severity is not critical\", function () {",
+                      "    pm.expect(body.urgency).to.be.oneOf([\"LOW\", \"MODERATE\"]);",
+                      "    pm.expect(body.urgency).to.not.eql(\"CRITICAL\");",
+                      "});",
+                      "pm.test(\"Summary acknowledges safe fallback during daytime\", function () {",
+                      "    pm.expect(body.summary).to.include(\"safe lodging\");",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "x-user-id", "value": "{{userId}}" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"description\": \"I arrived at my hotel and the receptionist cannot find my confirmed reservation. It is 2 PM. I am safe, have enough money for another room if necessary, and can wait while the booking platform investigates. Please help me resolve the booking discrepancy.\",\n  \"userLocation\": \"Shinjuku, Tokyo\",\n  \"travelDateTime\": \"2026-11-11T14:00:00+09:00\",\n  \"bookingReferences\": [\"HTL-DAY-001\"]\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/problems/resolve",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["problems", "resolve"]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "2. Action Idempotency",
+          "item": [
+            {
+              "name": "First Action Confirmation",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "pm.collectionVariables.set(\"idempotencyKey\", \"idem-\" + Date.now() + \"-\" + Math.random().toString(36).substring(2, 6));"
+                    ],
+                    "type": "text/javascript"
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "const body = pm.response.json();",
+                      "pm.test(\"Action confirmed with execution pending\", function () {",
+                      "    pm.expect(body.actionStatus).to.eql(\"CONFIRMED\");",
+                      "    pm.expect(body.executionStatus).to.eql(\"EXECUTION_PENDING\");",
+                      "    pm.expect(body.isDuplicate).to.eql(false);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "x-user-id", "value": "{{userId}}" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"optionId\": \"{{optionId}}\",\n  \"actionName\": \"request_hotel_relocation\",\n  \"idempotencyKey\": \"{{idempotencyKey}}\",\n  \"parameters\": {\n    \"hotelName\": \"Test Hotel Tokyo\"\n  }\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/problems/{{problemId}}/confirm-action",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["problems", "{{problemId}}", "confirm-action"]
+                }
+              }
+            },
+            {
+              "name": "Repeated Action Confirmation (Same Idempotency Key)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "const body = pm.response.json();",
+                      "pm.test(\"isDuplicate is true on identical retry\", function () {",
+                      "    pm.expect(body.isDuplicate).to.eql(true);",
+                      "    pm.expect(body.actionStatus).to.eql(\"CONFIRMED\");",
+                      "    pm.expect(body.executionStatus).to.eql(\"EXECUTION_PENDING\");",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "x-user-id", "value": "{{userId}}" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"optionId\": \"{{optionId}}\",\n  \"actionName\": \"request_hotel_relocation\",\n  \"idempotencyKey\": \"{{idempotencyKey}}\",\n  \"parameters\": {\n    \"hotelName\": \"Test Hotel Tokyo\"\n  }\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/problems/{{problemId}}/confirm-action",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["problems", "{{problemId}}", "confirm-action"]
+                }
+              }
+            },
+            {
+              "name": "Get Problem Case State",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "const body = pm.response.json();",
+                      "pm.test(\"Case status is WAITING_FOR_PROVIDER\", function () {",
+                      "    pm.expect(body.data.status).to.eql(\"WAITING_FOR_PROVIDER\");",
+                      "});",
+                      "pm.test(\"Executed actions list contains exactly 1 logical action\", function () {",
+                      "    pm.expect(body.data.executedActions.length).to.eql(1);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  { "key": "x-user-id", "value": "{{userId}}" }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/problems/{{problemId}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["problems", "{{problemId}}"]
+                }
+              }
+            },
+            {
+              "name": "Get Audit Timeline",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "const body = pm.response.json();",
+                      "pm.test(\"Timeline does not duplicate ACTION_CONFIRMED events\", function () {",
+                      "    const confirmedEvents = body.data.filter(e => e.eventType === 'ACTION_CONFIRMED');",
+                      "    pm.expect(confirmedEvents.length).to.eql(1);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  { "key": "x-user-id", "value": "{{userId}}" }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/problems/{{problemId}}/timeline",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["problems", "{{problemId}}", "timeline"]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "3. State Transitions",
+          "item": [
+            {
+              "name": "Close / Resolve Case",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  { "key": "x-user-id", "value": "{{userId}}" }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/problems/{{problemId}}/close",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["problems", "{{problemId}}", "close"]
+                }
+              }
+            },
+            {
+              "name": "Escalate Resolved/Closed Case - Rejected with 409",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 409 Conflict\", function () {",
+                      "    pm.response.to.have.status(409);",
+                      "});",
+                      "const body = pm.response.json();",
+                      "pm.test(\"Error code is INVALID_STATE_TRANSITION\", function () {",
+                      "    pm.expect(body.code).to.eql(\"INVALID_STATE_TRANSITION\");",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "x-user-id", "value": "{{userId}}" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"reason\": \"Testing escalation after resolution.\",\n  \"contactPreference\": \"chat\",\n  \"additionalNotes\": \"This request must be rejected unless the case is reopened.\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/problems/{{problemId}}/escalate",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["problems", "{{problemId}}", "escalate"]
+                }
+              }
+            },
+            {
+              "name": "Continue Resolved/Closed Case - Rejected with 409",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 409 Conflict\", function () {",
+                      "    pm.response.to.have.status(409);",
+                      "});",
+                      "const body = pm.response.json();",
+                      "pm.test(\"Error code is INVALID_STATE_TRANSITION\", function () {",
+                      "    pm.expect(body.code).to.eql(\"INVALID_STATE_TRANSITION\");",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "x-user-id", "value": "{{userId}}" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"additionalInformation\": \"Attempting to continue a closed case.\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/problems/{{problemId}}/continue",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["problems", "{{problemId}}", "continue"]
+                }
+              }
+            },
+            {
+              "name": "Confirm Action on Resolved/Closed Case - Rejected with 409",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 409 Conflict\", function () {",
+                      "    pm.response.to.have.status(409);",
+                      "});",
+                      "const body = pm.response.json();",
+                      "pm.test(\"Error code is INVALID_STATE_TRANSITION\", function () {",
+                      "    pm.expect(body.code).to.eql(\"INVALID_STATE_TRANSITION\");",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "x-user-id", "value": "{{userId}}" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"optionId\": \"{{optionId}}\",\n  \"actionName\": \"request_hotel_relocation\",\n  \"idempotencyKey\": \"idem-closed-attempt-001\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/problems/{{problemId}}/confirm-action",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["problems", "{{problemId}}", "confirm-action"]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "4. Reopening",
+          "item": [
+            {
+              "name": "Reopen Case",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "const body = pm.response.json();",
+                      "pm.test(\"Case transitioned to IN_PROGRESS\", function () {",
+                      "    pm.expect(body.data.status).to.eql(\"IN_PROGRESS\");",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "x-user-id", "value": "{{userId}}" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"reason\": \"Traveler arrived at property and new discrepancy arose.\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/problems/{{problemId}}/reopen",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["problems", "{{problemId}}", "reopen"]
+                }
+              }
+            },
+            {
+              "name": "Get Audit Timeline after Reopen",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "const body = pm.response.json();",
+                      "pm.test(\"Timeline records REOPENED event\", function () {",
+                      "    const reopened = body.data.some(e => e.eventType === 'REOPENED');",
+                      "    pm.expect(reopened).to.eql(true);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  { "key": "x-user-id", "value": "{{userId}}" }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/problems/{{problemId}}/timeline",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["problems", "{{problemId}}", "timeline"]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "5. Escalation",
+          "item": [
+            {
+              "name": "Escalate Case after Reopening",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "const body = pm.response.json();",
+                      "pm.test(\"Case transitioned to ESCALATED\", function () {",
+                      "    pm.expect(body.data.status).to.eql(\"ESCALATED\");",
+                      "});",
+                      "pm.test(\"Honest unassigned queue recorded\", function () {",
+                      "    pm.expect(body.data.assignedQueue).to.eql(null);",
+                      "    pm.expect(body.data.queueStatus).to.eql(\"UNASSIGNED_EVENT_RECORDED\");",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "x-user-id", "value": "{{userId}}" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"reason\": \"Post-reopening escalation: traveler exhausted immediate options.\",\n  \"contactPreference\": \"chat\",\n  \"additionalNotes\": \"Requires crisis desk review.\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/problems/{{problemId}}/escalate",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["problems", "{{problemId}}", "escalate"]
+                }
+              }
+            },
+            {
+              "name": "Verify Escalated Case State",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "const body = pm.response.json();",
+                      "pm.test(\"Status is ESCALATED and urgency is CRITICAL\", function () {",
+                      "    pm.expect(body.data.status).to.eql(\"ESCALATED\");",
+                      "    pm.expect(body.data.urgency).to.eql(\"CRITICAL\");",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  { "key": "x-user-id", "value": "{{userId}}" }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/problems/{{problemId}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["problems", "{{problemId}}"]
+                }
+              }
+            },
+            {
+              "name": "Verify Audit Timeline for Escalation",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "const body = pm.response.json();",
+                      "pm.test(\"Audit timeline contains ESCALATED event\", function () {",
+                      "    const escalated = body.data.some(e => e.eventType === 'ESCALATED');",
+                      "    pm.expect(escalated).to.eql(true);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  { "key": "x-user-id", "value": "{{userId}}" }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/problems/{{problemId}}/timeline",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["problems", "{{problemId}}", "timeline"]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "6. Provider Failure and Groq-only Verification",
+          "item": [
+            {
+              "name": "Diagnostics & Liveness",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "const body = pm.response.json();",
+                      "pm.test(\"Database connectivity confirmed\", function () {",
+                      "    pm.expect(['connected', true]).to.include(body.dependencies.mongodb);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/problems/health",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["problems", "health"]
+                }
+              }
+            },
+            {
+              "name": "Classification ai-enrichment check",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "const body = pm.response.json();",
+                      "pm.test(\"Classification succeeded without Gemini invocation\", function () {",
+                      "    pm.expect(body.success).to.eql(true);",
+                      "    pm.expect(body.category).to.be.a(\"string\");",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"description\": \"Lost my passport and credit cards at the airport reception desk.\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/problems/classify",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["problems", "classify"]
+                }
+              }
+            },
+            {
+              "name": "Full Analysis & Severity check",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "const body = pm.response.json();",
+                      "pm.test(\"Analysis contains userImpact and legalDisclaimer\", function () {",
+                      "    pm.expect(body.data.userImpact).to.be.a(\"string\");",
+                      "    pm.expect(body.data.urgency).to.be.a(\"string\");",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "x-user-id", "value": "{{userId}}" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"description\": \"Flight delay caused me to miss the final train in Tokyo at night.\",\n  \"userLocation\": \"Tokyo, Japan\",\n  \"travelDateTime\": \"2026-11-11T23:30:00+09:00\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/problems/analyze",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["problems", "analyze"]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+

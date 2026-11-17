@@ -1,0 +1,51 @@
+{
+  "provider": "railradar",
+  "key": [
+    "between",
+    "TSHY",
+    "TSBL",
+    "@D+1@"
+  ],
+  "value": [
+    {
+      "train": {
+        "number": "90030",
+        "name": "Test Superfast Express",
+        "type": "Superfast Express"
+      },
+      "from": {
+        "code": "TSHY",
+        "name": "Hyderabad Central",
+        "departure": "18:30",
+        "day": 1
+      },
+      "to": {
+        "code": "TSBL",
+        "name": "Bengaluru Central",
+        "arrival": "05:46",
+        "day": 2
+      },
+      "distance": 601
+    },
+    {
+      "train": {
+        "number": "90031",
+        "name": "Test Mail Express",
+        "type": "Mail/Express"
+      },
+      "from": {
+        "code": "TSHY",
+        "name": "Hyderabad Central",
+        "departure": "21:15",
+        "day": 1
+      },
+      "to": {
+        "code": "TSBL",
+        "name": "Bengaluru Central",
+        "arrival": "08:31",
+        "day": 2
+      },
+      "distance": 601
+    }
+  ]
+}

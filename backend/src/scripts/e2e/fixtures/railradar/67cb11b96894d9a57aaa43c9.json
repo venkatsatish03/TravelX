@@ -1,0 +1,18 @@
+{
+  "provider": "railradar",
+  "key": [
+    "stations",
+    "hyderabad"
+  ],
+  "value": [
+    {
+      "code": "TSHY",
+      "name": "Hyderabad Central",
+      "lat": 17.400000000000002,
+      "lng": 78.5,
+      "isActive": true,
+      "haltCount": 100,
+      "popularity": 10
+    }
+  ]
+}
